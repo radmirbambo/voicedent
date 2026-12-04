@@ -67,8 +67,9 @@ const CHART_CSS = `
 .shape { position:relative; width:100%; max-width:18px; height:22px; border-radius:6px; background:var(--c); box-shadow:0 0 10px var(--c); }
 [data-s="healthy"] .shape { box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
 [data-s="missing"] .shape { background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
-.n { font-family:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.04em; color:rgba(245,245,247,.36); }
-.changed .n { color:#f5f5f7; }
+.n { font-family:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.04em; color:rgba(245,245,247,.36); }
+.t:not([data-s="healthy"]) .n { color:rgba(245,245,247,.6); }
+.changed .n { color:#f5f5f7; font-weight:500; }
 .ring {
   position:absolute; inset:-3px; border-radius:8px;
   background:conic-gradient(from var(--va), #fff, #8a8a90 18%, #2a2a2e 32%, #ffb84d 44%, #f4f4f6 56%, #6b6b70 72%, #1c1c1f 86%, #fff);
