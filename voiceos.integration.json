@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "com.radmirlab.dental-voice-chart",
   "version": "0.1.0",
-  "name": "Зубная формула",
-  "summary": "Диктуйте находки на осмотре и получайте схему зубов, черновик плана лечения и смету.",
+  "name": "VoiceDent — голосовая зубная формула",
+  "summary": "VoiceDent записывает зубную формулу с голоса на осмотре и показывает схему, черновик плана лечения и смету.",
   "publisher": {
     "id": "pub_radmirlab",
     "name": "Radmir Lab"
@@ -39,7 +39,7 @@
     {
       "name": "mark_teeth",
       "title": "Отметить зубы",
-      "description": "Call when the dentist dictates one or more current tooth findings or corrects a recorded finding. Send all findings from the utterance in one call. Use integer permanent FDI tooth numbers 11–48, with quadrant 1–4 and position 1–8. Interpret spoken numbers as FDI integers. «тридцать шестой кариес» → 36 caries, «сорок седьмой под пломбой» → 47 filling, «восемнадцатого нет» → 18 missing, «26 пульпит» → 26 root_canal, «48 удалять» → 48 extraction_needed. Record only the findings the dentist dictated. A status of filling, crown, or implant means already present.",
+      "description": "Call when the dentist dictates one or more current tooth findings or corrects a recorded finding. Batch all findings in one call. Use permanent FDI tooth numbers 11–48 (quadrants 1–4, positions 1–8). Normalize spoken ordinals and digit suffixes to integers, e.g. «тридцать шестой» and «36-й» both mean 36. Map «под удаление» or «удалять» to extraction_needed, «пульпит», «каналы» or «эндо» to root_canal, «пломба» or «под пломбой» to filling, and «нет» or «отсутствует» to missing. Examples: «тридцать шестой кариес» → 36 caries, «сорок седьмой под пломбой» → 47 filling, «восемнадцатого нет» → 18 missing. Record only dictated findings. A filling, crown, or implant status means it is already present.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -102,7 +102,7 @@
     {
       "name": "treatment_plan",
       "title": "Составить план лечения",
-      "description": "Call when the dentist asks for a draft treatment plan, estimate, or itemised costs for the active chart. «Составь план лечения», «Посчитай смету», «Сколько стоит лечение?». The amounts are demo prices and the draft is for dentist review.",
+      "description": "Call to finish or summarize the visit, or when the dentist asks for a draft treatment plan, estimate, or itemised costs. Finish-visit triggers: «закончи приём», «заверши осмотр», «итог приёма», «finish visit». Other examples: «Составь план лечения», «Посчитай смету», «Сколько стоит лечение?». Return the active chart and draft plan with demo prices for dentist review.",
       "inputSchema": {
         "type": "object",
         "properties": {},

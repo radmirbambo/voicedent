@@ -1,3 +1,4 @@
+import manifest from "../voiceos.integration.json";
 import { buildPlan } from "./domain";
 import type { TreatmentPlan } from "./domain";
 import { CHART_HEIGHT, PLAN_HEIGHT, formatRubles, renderChartHtml } from "./render";
@@ -31,7 +32,7 @@ export function chartPayload(state: Snapshot, title: string, detail?: [string, s
           html: renderChartHtml(state, { highlight: state.highlight, includePlan, plan }),
           data: { highlight: state.highlight },
           height: plan ? PLAN_HEIGHT : CHART_HEIGHT,
-          label: plan ? "Зубная формула и план лечения" : "Зубная формула",
+          label: plan ? "VoiceDent — формула и план лечения" : manifest.name,
         },
       ],
     },

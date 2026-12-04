@@ -7,6 +7,7 @@ import { withDemoClient } from "./stdio";
 
 await withDemoClient(async ({ client, call, restart, stateFile }) => {
   assert.equal(manifest.id, "com.radmirlab.dental-voice-chart");
+  assert.equal(manifest.name, "VoiceDent — голосовая зубная формула");
   assert.deepEqual(client().getServerVersion(), { name: manifest.id, version: manifest.version });
   console.log(`✓ initialize → ${manifest.id}`);
 
@@ -41,6 +42,7 @@ await withDemoClient(async ({ client, call, restart, stateFile }) => {
   assert.equal(plan.data.plan.items.length, 3);
   assert.match(plan.widget.html, /61\s000\s₽/);
   for (const { widget } of [patient, marked, shown, plan]) {
+    assert.ok(widget.html.includes(`<h2>${manifest.name}</h2>`));
     const numbers = [...widget.html.matchAll(/data-tooth="(\d+)"/g)].map(([, tooth]) => +tooth);
     assert.deepEqual(numbers, [...JAWS.upper, ...JAWS.lower]);
   }

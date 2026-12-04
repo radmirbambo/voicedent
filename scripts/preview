@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { mkdir } from "node:fs/promises";
+import manifest from "../voiceos.integration.json";
 import { withDemoClient } from "./stdio";
 
 const card = await withDemoClient(async ({ call }) => {
@@ -25,7 +26,7 @@ await Bun.write(file, `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(header.title)} · Зубная формула</title>
+  <title>${escapeHtml(header.title)} · ${escapeHtml(manifest.name)}</title>
   <style>
     body { margin:0; background:#10191d; color:#edf5f5; font:14px/1.35 system-ui,sans-serif; }
     main { max-width:390px; margin:auto; }

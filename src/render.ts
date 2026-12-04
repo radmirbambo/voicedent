@@ -1,3 +1,4 @@
+import manifest from "../voiceos.integration.json";
 import { buildPlan, JAWS, STATUS_LABELS } from "./domain";
 import type { ChartState, ToothNumber, ToothStatus, TreatmentPlan } from "./domain";
 
@@ -104,6 +105,13 @@ body { margin:0; }
 .vdf-card .vdf-number { font-size:11px; font-weight:700; }
 .vdf-card [data-new="true"] .vdf-number { font-size:15px; font-weight:800; }
 .vdf-card [data-new="true"] svg { border-color:var(--vdf-accent); background:var(--vdf-accent-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .vdf-card [data-new="true"] svg { animation:vdf-pulse 900ms ease-in-out 3; }
+}
+@keyframes vdf-pulse {
+  0%,100% { transform:scale(1); box-shadow:0 0 0 0 transparent; }
+  50% { transform:scale(1.06); box-shadow:0 0 0 2px var(--vdf-accent-bg); }
+}
 .vdf-card .vdf-new { font-size:7px; font-weight:750; line-height:1; white-space:nowrap; color:var(--vdf-accent); }
 .vdf-card [data-status="healthy"] { --vdf-status:var(--vdf-healthy); }
 .vdf-card [data-status="caries"] { --vdf-status:var(--vdf-caries); }
@@ -150,18 +158,19 @@ export function renderChartHtml(
   const legend = Object.entries({ ...STATUS_LABELS, root_canal: "Эндодонтия", missing: "Нет зуба" })
     .map(([status, label]) => `<li data-status="${status}">${label}</li>`).join("");
 
+  const title = escapeHtml(manifest.name);
   return `<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Зубная формула</title>
+  <title>${title}</title>
   <style>${css}</style>
 </head>
 <body>
-  <section class="vdf-card"${includePlan ? ' data-plan' : ''} aria-label="Зубная формула">
+  <section class="vdf-card"${includePlan ? ' data-plan' : ''} aria-label="${title}">
     <header>
-      <h2>Зубная формула</h2>
+      <h2>${title}</h2>
       <div class="vdf-meta">
         <p><strong title="${escapeHtml(state.patient)}">${escapeHtml(state.patient || "Осмотр не начат")}</strong><time class="vdf-date" datetime="${escapeHtml(state.date)}">${escapeHtml(formattedDate)}</time></p>
         <span class="vdf-count">${findings} ${findingLabels[plural.select(findings)]}</span>

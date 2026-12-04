@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>План лечения · Зубная формула</title>
+  <title>План лечения · VoiceDent — голосовая зубная формула</title>
   <style>
     body { margin:0; background:#10191d; color:#edf5f5; font:14px/1.35 system-ui,sans-serif; }
     main { max-width:390px; margin:auto; }
@@ -18,12 +18,12 @@
 <body>
   <main>
     <header><h1>План лечения</h1><dl><dt>Пациент</dt><dd>Иванов</dd><dt>Итог демосметы</dt><dd>61 000 ₽</dd></dl></header>
-    <iframe title="Зубная формула и план лечения" sandbox="allow-scripts" height="396" srcdoc="&lt;!doctype html&gt;
+    <iframe title="VoiceDent — формула и план лечения" sandbox="allow-scripts" height="396" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;ru&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
   &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-  &lt;title&gt;Зубная формула&lt;/title&gt;
+  &lt;title&gt;VoiceDent — голосовая зубная формула&lt;/title&gt;
   &lt;style&gt;
 body { margin:0; }
 .vdf-card {
@@ -69,6 +69,13 @@ body { margin:0; }
 .vdf-card .vdf-number { font-size:11px; font-weight:700; }
 .vdf-card [data-new=&quot;true&quot;] .vdf-number { font-size:15px; font-weight:800; }
 .vdf-card [data-new=&quot;true&quot;] svg { border-color:var(--vdf-accent); background:var(--vdf-accent-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .vdf-card [data-new=&quot;true&quot;] svg { animation:vdf-pulse 900ms ease-in-out 3; }
+}
+@keyframes vdf-pulse {
+  0%,100% { transform:scale(1); box-shadow:0 0 0 0 transparent; }
+  50% { transform:scale(1.06); box-shadow:0 0 0 2px var(--vdf-accent-bg); }
+}
 .vdf-card .vdf-new { font-size:7px; font-weight:750; line-height:1; white-space:nowrap; color:var(--vdf-accent); }
 .vdf-card [data-status=&quot;healthy&quot;] { --vdf-status:var(--vdf-healthy); }
 .vdf-card [data-status=&quot;caries&quot;] { --vdf-status:var(--vdf-caries); }
@@ -105,9 +112,9 @@ body { margin:0; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;section class=&quot;vdf-card&quot; data-plan aria-label=&quot;Зубная формула&quot;&gt;
+  &lt;section class=&quot;vdf-card&quot; data-plan aria-label=&quot;VoiceDent — голосовая зубная формула&quot;&gt;
     &lt;header&gt;
-      &lt;h2&gt;Зубная формула&lt;/h2&gt;
+      &lt;h2&gt;VoiceDent — голосовая зубная формула&lt;/h2&gt;
       &lt;div class=&quot;vdf-meta&quot;&gt;
         &lt;p&gt;&lt;strong title=&quot;Иванов&quot;&gt;Иванов&lt;/strong&gt;&lt;time class=&quot;vdf-date&quot; datetime=&quot;2026-12-04&quot;&gt;4 декабря 2026 г.&lt;/time&gt;&lt;/p&gt;
         &lt;span class=&quot;vdf-count&quot;&gt;4 находки&lt;/span&gt;
