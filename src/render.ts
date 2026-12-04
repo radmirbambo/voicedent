@@ -6,10 +6,11 @@ export interface RenderOptions {
   highlight?: readonly number[];
   includePlan?: boolean;
   plan?: TreatmentPlan;
+  tool?: "mark_teeth" | "treatment_plan";
 }
 
-export const CHART_HEIGHT = 258;
-export const PLAN_HEIGHT = 396;
+export const CHART_HEIGHT = 280;
+export const PLAN_HEIGHT = 420;
 
 const rubles = new Intl.NumberFormat("ru-RU", {
   style: "currency",
@@ -40,10 +41,8 @@ function escapeHtml(text: string): string {
 function toothHtml(tooth: ToothNumber, status: ToothStatus, changed: boolean): string {
   const label = `${tooth}, ${STATUS_LABELS[status]}${changed ? ", новое" : ""}`;
   return `<li data-tooth="${tooth}"${changed ? ' data-new="true"' : ""} data-status="${status}" aria-label="${label}" title="${label}">
-    <svg viewBox="0 0 22 28" aria-hidden="true">
-      <path class="vdf-enamel" d="M11 4C8.5 4 7.6 2 4.7 3.2 1.5 4.3 1.8 9.5 3.6 13.9c1.9 4.4 1.5 10 4 10.1 2.4 0 1.4-7.5 3.4-7.5s1 7.5 3.4 7.5c2.5-.1 2.1-5.7 4-10.1 1.8-4.4 2.1-9.6-1.1-10.7C14.4 2 13.5 4 11 4Z"/>${status === "missing" ? '<path class="vdf-cross" d="m3 22 16-17"/>' : ""}
-    </svg>
-    <span class="vdf-number">${tooth}</span>${changed ? '<span class="vdf-new">новое</span>' : ""}
+    <span class="vdf-tooth-shape" aria-hidden="true"></span>
+    <span class="vdf-number">${tooth}</span>
   </li>`;
 }
 
@@ -58,104 +57,87 @@ function jawHtml(label: string, teeth: readonly ToothNumber[], state: ChartState
   </div>`;
 }
 
-const dark = `
-  color-scheme: dark;
-  --vdf-bg:#14242a; --vdf-panel:#1c3037; --vdf-text:#edf5f5;
-  --vdf-muted:#afc4c7; --vdf-line:#3b535a; --vdf-accent:#7ee0d1; --vdf-accent-bg:#20443f;
-  --vdf-healthy:#a3b9bd; --vdf-caries:#f4bd6f; --vdf-filling:#85c1fa; --vdf-crown:#c3a9f6;
-  --vdf-root:#f3a5bb; --vdf-missing:#a7b3b7; --vdf-implant:#75d6ba; --vdf-extraction:#ff9e90;
-`;
-
 const css = `
-body { margin:0; }
+:root { color-scheme:light; }
+body { margin:0; background:#fff; }
 .vdf-card {
-  color-scheme: light;
-  --vdf-bg:#fff; --vdf-panel:#f2f7f7; --vdf-text:#172e35;
-  --vdf-muted:#4f666b; --vdf-line:#cbdcde; --vdf-accent:#006458; --vdf-accent-bg:#ddf0eb;
-  --vdf-healthy:#617c81; --vdf-caries:#a65005; --vdf-filling:#235f9f; --vdf-crown:#6f4a9e;
-  --vdf-root:#9d365e; --vdf-missing:#646e77; --vdf-implant:#17775b; --vdf-extraction:#a33127;
-  box-sizing:border-box; width:100%; min-width:0; margin:0; padding:10px; max-height:300px; overflow:auto;
-  border:1px solid var(--vdf-line); border-radius:var(--k-radius, 14px); background:var(--vdf-bg);
-  color:var(--vdf-text); font:14px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --vdf-bg:#fff; --vdf-text:#1d1d1f; --vdf-muted:#6e6e73; --vdf-line:#e8e8ed;
+  box-sizing:border-box; width:100%; min-width:0; padding:12px 16px; max-height:300px; overflow:auto;
+  border:1px solid var(--vdf-line); border-radius:14px; background:var(--vdf-bg);
+  color:var(--vdf-text); font:13px/1.3 -apple-system,"SF Pro Text",system-ui,sans-serif;
   text-align:left; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
 }
-.vdf-card[data-vdf-theme="dark"] {${dark}}
-.vdf-card *, .vdf-card *::before { box-sizing:border-box; }
-.vdf-card h2,.vdf-card h3,.vdf-card p { margin:0; color:inherit; }
-.vdf-card h2 { font-size:18px; line-height:1.15; font-weight:750; }
-.vdf-card h3 { font-size:14px; font-weight:700; }
-.vdf-card .vdf-meta { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:4px; }
-.vdf-card .vdf-meta p { min-width:0; display:flex; align-items:baseline; gap:6px; }
-.vdf-card .vdf-meta strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.vdf-card .vdf-date { font-size:11px; color:var(--vdf-muted); white-space:nowrap; }
-.vdf-card .vdf-count { padding:2px 6px; border-radius:6px; background:var(--vdf-accent-bg); color:var(--vdf-accent); font-weight:700; white-space:nowrap; }
-.vdf-card .vdf-chart { margin-top:7px; padding:4px 5px 3px; border:1px solid var(--vdf-line); border-radius:10px; background:var(--vdf-panel); }
-.vdf-card .vdf-jaw h3 { padding-left:4px; font-size:12px; color:var(--vdf-muted); }
-.vdf-card .vdf-jaw + .vdf-jaw { margin-top:3px; padding-top:3px; border-top:1px solid var(--vdf-line); }
-.vdf-card .vdf-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:1px; }
-.vdf-card .vdf-quadrants ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); }
-.vdf-card .vdf-quadrants ol + ol { position:relative; }
-.vdf-card .vdf-quadrants ol + ol::before { content:""; position:absolute; inset:0 auto 0 -3px; border-left:1px solid var(--vdf-line); }
-.vdf-card [data-tooth] { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:24px 16px 8px; justify-items:center; align-items:center; }
-.vdf-card [data-tooth] svg { width:100%; max-width:21px; height:24px; display:block; border:1px solid transparent; border-radius:5px; }
-.vdf-card .vdf-enamel { stroke:var(--vdf-status); stroke-width:1.6; fill:var(--vdf-status); stroke-linejoin:round; }
-.vdf-card [data-status="healthy"] .vdf-enamel { fill:var(--vdf-bg); }
-.vdf-card [data-status="missing"] .vdf-enamel { stroke-dasharray:2 2; }
-.vdf-card .vdf-cross { stroke:var(--vdf-bg); stroke-width:2; }
-.vdf-card .vdf-number { font-size:11px; font-weight:700; }
-.vdf-card [data-new="true"] .vdf-number { font-size:15px; font-weight:800; }
-.vdf-card [data-new="true"] svg { border-color:var(--vdf-accent); background:var(--vdf-accent-bg); }
-@media (prefers-reduced-motion: no-preference) {
-  .vdf-card [data-new="true"] svg { animation:vdf-pulse 900ms ease-in-out 3; }
+.vdf-card *,.vdf-card *::before,.vdf-card *::after { box-sizing:border-box; }
+.vdf-card :where(h2,h3,p) { margin:0; }
+.vdf-card h2 { font-size:17px; line-height:1.2; font-weight:600; }
+.vdf-card h3 { font-size:13px; font-weight:600; }
+.vdf-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }
+.vdf-meta { min-width:0; display:flex; align-items:baseline; gap:8px; color:var(--vdf-muted); }
+.vdf-meta strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--vdf-text); }
+.vdf-date,.vdf-count { white-space:nowrap; }
+.vdf-count { grid-area:1 / 2 / span 2; align-self:center; color:var(--vdf-muted); }
+.vdf-count strong { font-size:28px; line-height:1; font-weight:400; color:var(--vdf-text); }
+.vdf-tool { grid-column:1 / -1; color:var(--vdf-muted); font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.vdf-chart { margin-top:12px; padding-top:8px; border-top:1px solid var(--vdf-line); }
+.vdf-jaw h3 { margin-bottom:4px; font-size:12px; font-weight:500; color:var(--vdf-muted); }
+.vdf-jaw + .vdf-jaw { margin-top:4px; }
+.vdf-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.vdf-quadrants ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); }
+.vdf-quadrants ol + ol { position:relative; }
+.vdf-quadrants ol + ol::before { content:""; position:absolute; inset:0 auto 4px -4px; border-left:1px solid var(--vdf-line); }
+[data-tooth] {
+  display:grid; min-width:0; grid-template-rows:16px 12px 4px;
+  justify-items:center; align-items:center; row-gap:2px;
 }
-@keyframes vdf-pulse {
-  0%,100% { transform:scale(1); box-shadow:0 0 0 0 transparent; }
-  50% { transform:scale(1.06); box-shadow:0 0 0 2px var(--vdf-accent-bg); }
+.vdf-tooth-shape,.vdf-legend li::before {
+  background:var(--vdf-status-fill, transparent);
+  border:1px solid var(--vdf-status-border, var(--vdf-line));
 }
-.vdf-card .vdf-new { font-size:7px; font-weight:750; line-height:1; white-space:nowrap; color:var(--vdf-accent); }
-.vdf-card [data-status="healthy"] { --vdf-status:var(--vdf-healthy); }
-.vdf-card [data-status="caries"] { --vdf-status:var(--vdf-caries); }
-.vdf-card [data-status="filling"] { --vdf-status:var(--vdf-filling); }
-.vdf-card [data-status="crown"] { --vdf-status:var(--vdf-crown); }
-.vdf-card [data-status="root_canal"] { --vdf-status:var(--vdf-root); }
-.vdf-card [data-status="missing"] { --vdf-status:var(--vdf-missing); }
-.vdf-card [data-status="implant"] { --vdf-status:var(--vdf-implant); }
-.vdf-card [data-status="extraction_needed"] { --vdf-status:var(--vdf-extraction); }
-.vdf-card .vdf-legend { list-style:none; display:flex; flex-wrap:wrap; gap:2px 8px; padding:0; margin:6px 0 0; color:var(--vdf-muted); font-size:12px; }
-.vdf-card .vdf-legend li { display:flex; align-items:center; gap:5px; }
-.vdf-card .vdf-legend li::before { content:""; width:9px; height:9px; border:1px solid var(--vdf-status); background:var(--vdf-status); border-radius:3px; }
-.vdf-card .vdf-legend [data-status="healthy"]::before { background:var(--vdf-bg); }
-.vdf-card .vdf-legend [data-status="missing"]::before { border-style:dashed; }
+.vdf-tooth-shape { width:min(14px, 85%); height:16px; border-radius:4px; }
+.vdf-number { color:var(--vdf-muted); font-size:12px; line-height:1; white-space:nowrap; }
+[data-new="true"] .vdf-number { color:var(--vdf-text); font-weight:600; }
+[data-new="true"]::after { content:""; width:4px; height:4px; border-radius:50%; background:var(--vdf-text); }
+[data-status="caries"] { --vdf-status-fill:#eac48b; --vdf-status-border:#cc9f61; }
+[data-status="filling"] { --vdf-status-fill:#afc5d8; --vdf-status-border:#8aa6be; }
+[data-status="crown"] { --vdf-status-fill:#cec4d8; --vdf-status-border:#aa9ab8; }
+[data-status="root_canal"] { --vdf-status-fill:#d9a1a1; --vdf-status-border:#bc8386; }
+[data-status="missing"] { --vdf-status-border:#a4a4ab; }
+[data-status="implant"] { --vdf-status-fill:#a9c6b7; --vdf-status-border:#87aa9b; }
+[data-status="extraction_needed"] { --vdf-status-border:#903d42; }
+[data-status="missing"] .vdf-tooth-shape,.vdf-legend [data-status="missing"]::before { border-style:dashed; }
+.vdf-legend { list-style:none; display:flex; flex-wrap:wrap; gap:4px 10px; padding:0; margin:8px 0 0; color:var(--vdf-muted); font-size:12px; }
+.vdf-legend li { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+.vdf-legend li::before { content:""; width:8px; height:8px; border-radius:2px; }
 .vdf-card[data-plan] { max-height:420px; display:flex; flex-direction:column; }
 .vdf-card > :not(.vdf-plan) { flex-shrink:0; }
-.vdf-card .vdf-plan {
-  display:flex; flex-direction:column; min-height:82px;
-  margin-top:7px; padding-top:5px; border-top:1px solid var(--vdf-line);
-}
-.vdf-card .vdf-plan-heading,.vdf-card .vdf-total {
-  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 6px;
-}
-.vdf-card .vdf-note { font-size:11px; color:var(--vdf-muted); }
-.vdf-card .vdf-plan-rows { overflow:auto; min-height:38px; }
-.vdf-card table { width:100%; border-collapse:separate; border-spacing:0; text-align:left; font:inherit; font-size:13px; color:inherit; }
-.vdf-card th,.vdf-card td { padding:2px 5px; border-bottom:1px solid var(--vdf-line); }
-.vdf-card thead th { position:sticky; top:0; background:var(--vdf-bg); color:var(--vdf-muted); font-size:12px; font-weight:600; }
+.vdf-plan { display:flex; flex-direction:column; min-height:84px; margin-top:8px; padding-top:8px; border-top:1px solid var(--vdf-line); }
+.vdf-plan-heading,.vdf-total { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 8px; }
+.vdf-plan-heading h3 { font-size:14px; }
+.vdf-note { font-size:11px; color:var(--vdf-muted); }
+.vdf-plan-rows { overflow:auto; min-height:38px; margin-top:4px; }
+.vdf-plan-rows:focus-visible { outline:1px solid var(--vdf-muted); outline-offset:-1px; }
+.vdf-card table { width:100%; border-collapse:separate; border-spacing:0; text-align:left; font:inherit; }
+.vdf-card th,.vdf-card td { padding:2px 4px; border-bottom:1px solid var(--vdf-line); }
+.vdf-card thead th { position:sticky; top:0; background:var(--vdf-bg); color:var(--vdf-muted); font-size:12px; font-weight:500; }
 .vdf-card th:first-child,.vdf-card td:first-child { padding-left:0; }
 .vdf-card tr > :last-child { padding-right:0; }
-.vdf-card .vdf-amount { white-space:nowrap; text-align:right; }
-.vdf-card .vdf-total { padding-top:4px; font-weight:750; }
-.vdf-card .vdf-total strong { font-size:16px; color:var(--vdf-accent); }
+.vdf-amount { white-space:nowrap; text-align:right; }
+.vdf-total { padding-top:4px; color:var(--vdf-muted); }
+.vdf-total strong { color:var(--vdf-text); font-size:17px; font-weight:600; }
 `;
 
 export function renderChartHtml(
   state: ChartState,
-  { highlight = [], includePlan = true, plan }: RenderOptions = {},
+  { highlight = [], includePlan = true, plan, tool }: RenderOptions = {},
 ): string {
   const findings = Object.values(state.teeth).filter((status) => status !== "healthy").length;
   const changed = new Set(highlight);
+  const toolDetail = tool === "mark_teeth"
+    ? ` · ${changed.size} ${findingLabels[plural.select(changed.size)]}`
+    : "";
   const date = new Date(state.date + "T00:00:00Z");
   const formattedDate = Number.isNaN(date.getTime()) ? state.date : dateFormat.format(date);
-  const legend = Object.entries({ ...STATUS_LABELS, root_canal: "Эндодонтия", missing: "Нет зуба" })
+  const legend = Object.entries({ ...STATUS_LABELS, root_canal: "Пульпит / эндо", missing: "Нет зуба" })
     .map(([status, label]) => `<li data-status="${status}">${label}</li>`).join("");
 
   const title = escapeHtml(manifest.name);
@@ -169,12 +151,11 @@ export function renderChartHtml(
 </head>
 <body>
   <section class="vdf-card"${includePlan ? ' data-plan' : ''} aria-label="${title}">
-    <header>
-      <h2>${title}</h2>
-      <div class="vdf-meta">
-        <p><strong title="${escapeHtml(state.patient)}">${escapeHtml(state.patient || "Осмотр не начат")}</strong><time class="vdf-date" datetime="${escapeHtml(state.date)}">${escapeHtml(formattedDate)}</time></p>
-        <span class="vdf-count">${findings} ${findingLabels[plural.select(findings)]}</span>
-      </div>
+    <header class="vdf-header">
+      <h2>VoiceDent</h2>
+      <p class="vdf-meta"><strong title="${escapeHtml(state.patient)}">${escapeHtml(state.patient || "Осмотр не начат")}</strong><time class="vdf-date" datetime="${escapeHtml(state.date)}">${escapeHtml(formattedDate)}</time></p>
+      <span class="vdf-count"><strong>${findings}</strong> ${findingLabels[plural.select(findings)]}</span>
+      ${tool ? `<p class="vdf-tool">${tool}${toolDetail}</p>` : ""}
     </header>
     <div class="vdf-chart">
       ${jawHtml("Верхняя челюсть", JAWS.upper, state, changed)}
@@ -185,10 +166,6 @@ export function renderChartHtml(
   </section>
   <script>
     const card = document.querySelector(".vdf-card");
-    addEventListener("message", (event) => {
-      if (event.source !== parent || event.data?.type !== "voiceos:init") return;
-      card.dataset.vdfTheme = event.data.theme?.mode === "light" ? "light" : "dark";
-    });
     if (parent !== window) new ResizeObserver(() => {
       const height = Math.ceil(card.getBoundingClientRect().height);
       if (height >= 60) parent.postMessage({ type: "voiceos:resize", height }, "*");
@@ -206,7 +183,7 @@ function planHtml({ items, total }: TreatmentPlan): string {
   return `<section class="vdf-plan" aria-label="План лечения">
     <div class="vdf-plan-heading">
       <h3>План лечения</h3>
-      <p class="vdf-note">Демонстрационная смета</p>
+      <p class="vdf-note">Демо-цены</p>
     </div>
     <div class="vdf-plan-rows" tabindex="0" role="region" aria-label="Процедуры и стоимость">
       <table>

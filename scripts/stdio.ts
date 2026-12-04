@@ -47,7 +47,7 @@ export async function withDemoClient<T>(run: (demo: {
     assert.ok(JSON.stringify(glance).length <= 300_000);
     const widget = glance.blocks[2];
     assert.match(widget.html, /^<!doctype html>/i);
-    assert.match(widget.html, /voiceos:init/);
+    assert.match(widget.html, /voiceos:resize/);
     assert.ok(widget.height >= 60 && widget.height <= 420);
     assert.ok(widget.label.length <= 60);
     assert.ok(JSON.stringify(widget.data).length <= 16_384);

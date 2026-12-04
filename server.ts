@@ -25,18 +25,21 @@ function register<Name extends keyof typeof inputs>(
 }
 
 register("start_patient", ({ patient_name }) =>
-  chartPayload(startPatient(patient_name), "Новый пациент", ["Осмотр", "Формула очищена"]));
+  chartPayload(startPatient(patient_name), "Новый пациент", { detail: ["Осмотр", "Формула очищена"] }));
 
 register("mark_teeth", ({ findings }) => {
   const state = markTeeth(findings);
-  return chartPayload(state, "Находки записаны", ["Изменены зубы", changedTeeth(state.highlight)]);
+  return chartPayload(state, "Находки записаны", {
+    detail: ["Изменены зубы", changedTeeth(state.highlight)], tool: "mark_teeth",
+  });
 });
 
 register("show_chart", () => chartPayload(currentChart(), "Зубная формула"));
 
-register("treatment_plan", () => chartPayload(currentChart(), "План лечения", undefined, true));
+register("treatment_plan", () =>
+  chartPayload(currentChart(), "План лечения", { includePlan: true, tool: "treatment_plan" }));
 
 register("undo_last", () =>
-  chartPayload(undoLast(), "Изменение отменено", ["Формула", "Восстановлена предыдущая запись"]));
+  chartPayload(undoLast(), "Изменение отменено", { detail: ["Формула", "Восстановлена предыдущая запись"] }));
 
 await server.connect(new StdioServerTransport());

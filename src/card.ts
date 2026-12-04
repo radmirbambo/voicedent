@@ -1,7 +1,8 @@
 import manifest from "../voiceos.integration.json";
 import { buildPlan } from "./domain";
 import type { TreatmentPlan } from "./domain";
-import { CHART_HEIGHT, PLAN_HEIGHT, formatRubles, renderChartHtml } from "./render";
+import { CHART_HEIGHT, PLAN_HEIGHT, renderChartHtml } from "./render";
+import type { RenderOptions } from "./render";
 import type { currentChart } from "./state";
 
 interface HeaderBlock { type: "header"; title: string }
@@ -15,11 +16,16 @@ export interface ChartPayload {
   _voiceos_glance: { blocks: [HeaderBlock, SummaryBlock, WidgetBlock] };
 }
 
-export function chartPayload(state: Snapshot, title: string, detail?: [string, string], includePlan = false): ChartPayload {
+interface CardOptions extends Pick<RenderOptions, "includePlan" | "tool"> {
+  detail?: [string, string];
+}
+
+export function chartPayload(
+  state: Snapshot, title: string, { detail, includePlan = false, tool }: CardOptions = {},
+): ChartPayload {
   const plan = includePlan ? buildPlan(state.teeth) : undefined;
   const pairs: [string, string][] = [["Пациент", state.patient || "Осмотр не начат"]];
   if (detail) pairs.push(detail);
-  if (plan) pairs.push(["Итог демосметы", formatRubles(plan.total)]);
 
   return {
     data: { ...state, ...(plan ? { plan } : {}) },
@@ -29,7 +35,7 @@ export function chartPayload(state: Snapshot, title: string, detail?: [string, s
         { type: "keyValue", pairs },
         {
           type: "widget",
-          html: renderChartHtml(state, { highlight: state.highlight, includePlan, plan }),
+          html: renderChartHtml(state, { highlight: state.highlight, includePlan, plan, tool }),
           data: { highlight: state.highlight },
           height: plan ? PLAN_HEIGHT : CHART_HEIGHT,
           label: plan ? "VoiceDent — формула и план лечения" : manifest.name,
