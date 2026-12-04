@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<meta charset="utf-8">
+<title>Доска заметок</title>
+<style>
+  :root { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  * { scrollbar-width: none; }
+  body { margin: 0; color: CanvasText; font: 14px/1.45 system-ui, sans-serif; }
+  main { padding: 14px 16px; }
+  h1 { margin: 0; font-size: 19px; }
+  p { margin: 4px 0; }
+  ol { margin: 10px 0 0; padding-inline-start: 22px; }
+  li { padding: 3px 0; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Доска заметок</h1>
+  <p id="status"></p>
+  <ol id="notes"></ol>
+</main>
+<script>
+  addEventListener("message", (event) => {
+    if (event.source !== parent || event.data?.type !== "voiceos:init") return;
+    const { data, theme } = event.data;
+    document.documentElement.dataset.theme = theme?.mode === "light" ? "light" : "dark";
+    document.getElementById("status").textContent =
+      data.total ? `Всего ${data.total} · на экране ${data.notes.length}` : "Пока нет заметок";
+    document.getElementById("notes").replaceChildren(...data.notes.map((note) => {
+      const row = document.createElement("li");
+      row.textContent = note;
+      return row;
+    }));
+    reportHeight();
+  });
+  new ResizeObserver(reportHeight).observe(document.documentElement);
+
+  function reportHeight() {
+    if (document.hidden || !document.documentElement.offsetWidth) return;
+    const height = Math.ceil(document.querySelector("main").getBoundingClientRect().height);
+    if (height >= 8) parent.postMessage({ type: "voiceos:resize", height }, "*");
+  }
+</script>
+</html>

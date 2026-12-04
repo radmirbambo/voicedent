@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "com.radmirlab.vibecode-notes",
+  "version": "0.1.0",
+  "name": "Доска заметок",
+  "summary": "Добавляйте короткие заметки голосом и смотрите их на доске.",
+  "publisher": { "id": "pub_radmirlab", "name": "Radmir Lab" },
+  "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
+  "tools": [
+    {
+      "name": "add_note",
+      "title": "Добавить заметку",
+      "description": "Add a short note to the demo board. Use when the user asks to add, jot down, or save a note to the board.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Текст заметки, до 64 символов.",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "confirmation": {
+        "schemaVersion": 1,
+        "root": {
+          "type": "card",
+          "title": "Добавить заметку",
+          "children": [
+            { "type": "textField", "bind": "{{text}}", "label": "Заметка" }
+          ],
+          "footer": [
+            {
+              "type": "actions",
+              "items": [
+                { "label": "Отмена", "role": "cancel" },
+                { "label": "Добавить", "role": "confirm", "color": "accent" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "show_board",
+      "title": "Показать доску",
+      "description": "Show the demo board with its most recent notes. Use when the user asks to show or read the notes on the board.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "add_note": { "args": { "text": "Подготовить демо" }, "expectedGlanceBlocks": 2 },
+    "show_board": { "args": {}, "expectedGlanceBlocks": 1 }
+  }
+}
