@@ -1,7 +1,20 @@
 {
   "schemaVersion": 1,
   "tools": {
-    "add_note": { "args": { "text": "Подготовить демо" }, "expectedGlanceBlocks": 2 },
-    "show_board": { "args": {}, "expectedGlanceBlocks": 1 }
+    "start_patient": { "args": { "patient_name": "Иванов" }, "expectedGlanceBlocks": 3 },
+    "mark_teeth": {
+      "args": {
+        "findings": [
+          { "tooth": 36, "condition": "caries" },
+          { "tooth": 47, "condition": "filling" },
+          { "tooth": 18, "condition": "missing" },
+          { "tooth": 26, "condition": "root_canal" }
+        ]
+      },
+      "expectedGlanceBlocks": 3
+    },
+    "show_chart": { "args": {}, "expectedGlanceBlocks": 3 },
+    "treatment_plan": { "args": {}, "expectedGlanceBlocks": 3 },
+    "undo_last": { "args": {}, "expectedGlanceBlocks": 3 }
   }
 }

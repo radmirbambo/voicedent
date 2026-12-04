@@ -1,84 +1,74 @@
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { readFile } from "node:fs/promises";
 import manifest from "../voiceos.integration.json";
-import preview from "../voiceos.integration.preview.json";
+import fixtures from "../voiceos.integration.preview.json";
+import { JAWS } from "../src/domain";
+import { withDemoClient } from "./stdio";
 
-assert.equal(manifest.schemaVersion, 1);
-assert.equal(preview.schemaVersion, 1);
-assert.equal(manifest.runtime.kind, "local-mcp");
-const transport = new StdioClientTransport({
-  command: manifest.runtime.command,
-  args: manifest.runtime.args,
-  cwd: fileURLToPath(new URL("../", import.meta.url)),
-  stderr: "inherit",
-});
-const client = new Client({ name: "voiceos-smoke", version: "1.0.0" });
-const requestOptions = { timeout: 5000 };
+await withDemoClient(async ({ client, call, restart, stateFile }) => {
+  assert.equal(manifest.id, "com.radmirlab.dental-voice-chart");
+  assert.deepEqual(client().getServerVersion(), { name: manifest.id, version: manifest.version });
+  console.log(`✓ initialize → ${manifest.id}`);
 
-try {
-  await client.connect(transport, requestOptions);
-  assert.deepEqual(client.getServerVersion(), { name: manifest.id, version: manifest.version });
-  console.log(`✓ initialize → ${manifest.id} ${manifest.version}`);
-
-  const { tools } = await client.listTools(undefined, requestOptions);
-  const names = tools.map(({ name }) => name).sort();
-  assert.deepEqual(names, manifest.tools.map(({ name }) => name).sort());
-  assert.deepEqual(names, Object.keys(preview.tools).sort());
+  const { tools } = await client().listTools();
+  assert.deepEqual(tools.map(({ name }) => name).sort(), Object.keys(fixtures.tools).sort());
+  assert.deepEqual(tools.map(({ name }) => name).sort(), manifest.tools.map(({ name }) => name).sort());
   for (const tool of tools) {
     const declaration = manifest.tools.find(({ name }) => name === tool.name)!;
     assert.equal(tool.description, declaration.description);
-    assert.ok(tool.description?.trim());
-    for (const [key, value] of Object.entries(declaration.inputSchema)) {
-      assert.deepEqual(tool.inputSchema[key as keyof typeof tool.inputSchema], value);
-    }
+    assert.ok(!("confirmation" in declaration));
+    const { $schema, ...inputSchema } = tool.inputSchema;
+    assert.deepEqual(inputSchema, declaration.inputSchema);
   }
-  console.log(`✓ tools/list → ${names.join(", ")}`);
+  console.log(`✓ tools/list → ${tools.length} инструментов`);
 
-  const { add_note, show_board } = preview.tools;
-  const added = await call("add_note", add_note);
-  assert.equal(added.added, add_note.args.text);
-  assert.equal(added.total, 1);
-  assert.deepEqual(added._voiceos_glance.blocks.map((block: { type: string }) => block.type), [
-    "header", "keyValue",
-  ]);
-  assert.deepEqual(added._voiceos_glance.blocks[1].pairs[0], ["Заметка", add_note.args.text]);
-  console.log(`✓ tools/call add_note → header + keyValue · «${added.added}»`);
+  const patient = await call("start_patient");
+  assert.equal(patient.data.patient, "Иванов");
+  assert.deepEqual(patient.data.teeth, {});
+  const marked = await call("mark_teeth");
+  const persisted = await readFile(stateFile, "utf8");
+  assert.equal(Object.keys(JSON.parse(persisted).teeth).length, 4);
+  assert.deepEqual(marked.data.teeth, { 18: "missing", 26: "root_canal", 36: "caries", 47: "filling" });
+  assert.deepEqual([...marked.widget.html.matchAll(/data-tooth="(\d+)" data-new="true"/g)].map(([, tooth]) => +tooth).sort(), [18, 26, 36, 47]);
+  console.log("✓ start_patient → Иванов, mark_teeth → 4 находки в state.json");
 
-  const board = await call("show_board", show_board);
-  assert.equal(board.total, 1);
-  assert.deepEqual(board.notes, [added.added]);
-  const [widget] = board._voiceos_glance.blocks;
-  assert.equal(widget.type, "widget");
-  assert.match(widget.html, /^<!doctype html>/i);
-  assert.match(widget.html, /voiceos:init/);
-  assert.ok(widget.html.length <= 300_000);
-  assert.ok(widget.height >= 60 && widget.height <= 420);
-  assert.ok(widget.label.length <= 60);
-  assert.deepEqual(widget.data, { total: 1, notes: [added.added] });
-  assert.ok(JSON.stringify(widget.data).length <= 16_384);
-  console.log(`✓ tools/call show_board → HTML widget · ${board.notes.length} заметка на доске`);
-} finally {
-  await client.close();
-}
+  await restart();
+  const shown = await call("show_chart");
+  assert.deepEqual(shown.data, marked.data);
+  const plan = await call("treatment_plan");
+  assert.ok(plan.data.plan);
+  assert.equal(plan.data.plan.total, 61_000);
+  assert.equal(plan.data.plan.items.length, 3);
+  assert.match(plan.widget.html, /61\s000\s₽/);
+  for (const { widget } of [patient, marked, shown, plan]) {
+    const numbers = [...widget.html.matchAll(/data-tooth="(\d+)"/g)].map(([, tooth]) => +tooth);
+    assert.deepEqual(numbers, [...JAWS.upper, ...JAWS.lower]);
+  }
+  assert.ok([patient, marked, shown].every(({ widget }) => widget.height <= 300 && !widget.html.includes("<table")));
+  assert.ok(plan.widget.height <= 420);
+  console.log("✓ Reload → 4 находки сохранены, show_chart → 32 зуба, treatment_plan → 61 000 ₽");
 
-async function call(
-  name: string,
-  fixture: { args: Record<string, unknown>; expectedGlanceBlocks: number },
-) {
-  const result = await client.callTool({ name, arguments: fixture.args }, undefined, requestOptions);
-  assert.ok(!result.isError, JSON.stringify(result.content));
-  assert.ok(Array.isArray(result.content));
-  const [content] = result.content;
-  assert.equal(content?.type, "text");
-  assert.equal(typeof content?.text, "string");
-  const payload = JSON.parse(content.text);
-  const glance = payload._voiceos_glance;
-  assert.ok(Array.isArray(glance?.blocks));
-  assert.equal(glance.blocks.length, fixture.expectedGlanceBlocks);
-  assert.ok(glance.blocks.length >= 1 && glance.blocks.length <= 3);
-  const limit = glance.blocks.some(({ type }: { type: string }) => type === "widget") ? 300_000 : 32_000;
-  assert.ok(JSON.stringify(glance).length <= limit);
-  return payload;
-}
+  const invalid = await client().callTool({
+    name: "mark_teeth",
+    arguments: { findings: [{ tooth: 36, condition: "healthy" }, { tooth: 19, condition: "caries" }] },
+  });
+  assert.equal(invalid.isError, true);
+  assert.match(JSON.stringify(invalid.content), /19.*FDI/);
+  assert.equal(await readFile(stateFile, "utf8"), persisted);
+  console.log("✓ Зуб 19 → понятная ошибка FDI, формула сохранена целиком");
+
+  const noteEdit = { findings: [{ tooth: 36, condition: "caries", note: "Контактная поверхность" }] };
+  const noted = await call("mark_teeth", noteEdit);
+  assert.equal(noted.data.notes[36], "Контактная поверхность");
+  assert.match(noted.widget.html, /data-tooth="36" data-new="true"/);
+  assert.deepEqual((await call("mark_teeth", noteEdit)).data.highlight, []);
+  const undone = await call("undo_last");
+  assert.deepEqual(undone.data.notes, {});
+  assert.deepEqual(undone.data.highlight, [36]);
+  assert.deepEqual(undone.data.teeth, marked.data.teeth);
+  assert.deepEqual((await call("undo_last")).data.teeth, {});
+  await call("mark_teeth");
+  assert.deepEqual((await call("start_patient", { patient_name: "Петрова" })).data.teeth, {});
+  assert.deepEqual((await call("undo_last")).data.teeth, marked.data.teeth);
+  console.log("✓ undo_last → откат пакета и смены пациента");
+});

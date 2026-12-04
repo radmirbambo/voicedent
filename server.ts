@@ -1,52 +1,42 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import type { z } from "zod";
 import manifest from "./voiceos.integration.json";
-
-const [addNote, showBoard] = manifest.tools;
-const noteField = addNote.inputSchema.properties!.text!;
-const notes: string[] = [];
-const boardHtml = await Bun.file(new URL("./board.html", import.meta.url)).text();
-
-function cardResult(data: Record<string, unknown>, blocks: Record<string, unknown>[]) {
-  return {
-    content: [{
-      type: "text" as const,
-      text: JSON.stringify({ ...data, _voiceos_glance: { blocks } }),
-    }],
-  };
-}
+import { changedTeeth, chartPayload } from "./src/card";
+import type { ChartPayload } from "./src/card";
+import { inputs } from "./src/inputs";
+import { ChartError, currentChart, markTeeth, startPatient, undoLast } from "./src/state";
 
 const server = new McpServer({ name: manifest.id, version: manifest.version });
 
-server.registerTool(
-  addNote.name,
-  {
-    title: addNote.title,
-    description: addNote.description,
-    inputSchema: z.strictObject({
-      text: z.string().trim().min(noteField.minLength).max(noteField.maxLength)
-        .describe(noteField.description),
-    }),
-  },
-  ({ text }) => {
-    notes.push(text);
-    return cardResult({ added: text, total: notes.length }, [
-      { type: "header", title: "Заметка добавлена" },
-      { type: "keyValue", pairs: [["Заметка", text], ["Всего", String(notes.length)]] },
-    ]);
-  },
-);
+function register<Name extends keyof typeof inputs>(
+  name: Name,
+  handler: (args: z.infer<(typeof inputs)[Name]>) => ChartPayload,
+) {
+  const { title, description } = manifest.tools.find((tool) => tool.name === name)!;
+  server.registerTool(name, { title, description, inputSchema: inputs[name] }, (args) => {
+    try {
+      return { content: [{ type: "text", text: JSON.stringify(handler(args)) }] };
+    } catch (error) {
+      if (!(error instanceof ChartError)) throw error;
+      return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: error.message }) }] };
+    }
+  });
+}
 
-server.registerTool(
-  showBoard.name,
-  { title: showBoard.title, description: showBoard.description, inputSchema: z.strictObject({}) },
-  () => {
-    const data = { total: notes.length, notes: notes.slice(-6).reverse() };
-    return cardResult(data, [
-      { type: "widget", html: boardHtml, height: 180, data, label: "Доска заметок" },
-    ]);
-  },
-);
+register("start_patient", ({ patient_name }) =>
+  chartPayload(startPatient(patient_name), "Новый пациент", ["Осмотр", "Формула очищена"]));
+
+register("mark_teeth", ({ findings }) => {
+  const state = markTeeth(findings);
+  return chartPayload(state, "Находки записаны", ["Изменены зубы", changedTeeth(state.highlight)]);
+});
+
+register("show_chart", () => chartPayload(currentChart(), "Зубная формула"));
+
+register("treatment_plan", () => chartPayload(currentChart(), "План лечения", undefined, true));
+
+register("undo_last", () =>
+  chartPayload(undoLast(), "Изменение отменено", ["Формула", "Восстановлена предыдущая запись"]));
 
 await server.connect(new StdioServerTransport());

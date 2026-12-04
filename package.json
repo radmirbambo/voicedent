@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "smoke": "bun scripts/smoke.ts"
+    "smoke": "bun scripts/smoke.ts",
+    "preview": "bun scripts/preview"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

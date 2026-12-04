@@ -1,54 +1,123 @@
 {
   "schemaVersion": 1,
-  "id": "com.radmirlab.vibecode-notes",
+  "id": "com.radmirlab.dental-voice-chart",
   "version": "0.1.0",
-  "name": "Доска заметок",
-  "summary": "Добавляйте короткие заметки голосом и смотрите их на доске.",
-  "publisher": { "id": "pub_radmirlab", "name": "Radmir Lab" },
-  "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
+  "name": "Зубная формула",
+  "summary": "Диктуйте находки на осмотре и получайте схему зубов, черновик плана лечения и смету.",
+  "publisher": {
+    "id": "pub_radmirlab",
+    "name": "Radmir Lab"
+  },
+  "runtime": {
+    "kind": "local-mcp",
+    "command": "bun",
+    "args": [
+      "server.ts"
+    ]
+  },
   "tools": [
     {
-      "name": "add_note",
-      "title": "Добавить заметку",
-      "description": "Add a short note to the demo board. Use when the user asks to add, jot down, or save a note to the board.",
+      "name": "start_patient",
+      "title": "Начать осмотр",
+      "description": "Call when the dentist explicitly starts an exam for a named new patient. This replaces the active chart with a blank chart. «Новый пациент Иванов», «Начни осмотр пациента Иванова».",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "text": {
+          "patient_name": {
             "type": "string",
-            "description": "Текст заметки, до 64 символов.",
             "minLength": 1,
-            "maxLength": 64
+            "maxLength": 64,
+            "description": "Patient name as dictated by the dentist."
           }
         },
-        "required": ["text"],
+        "required": [
+          "patient_name"
+        ],
         "additionalProperties": false
-      },
-      "confirmation": {
-        "schemaVersion": 1,
-        "root": {
-          "type": "card",
-          "title": "Добавить заметку",
-          "children": [
-            { "type": "textField", "bind": "{{text}}", "label": "Заметка" }
-          ],
-          "footer": [
-            {
-              "type": "actions",
-              "items": [
-                { "label": "Отмена", "role": "cancel" },
-                { "label": "Добавить", "role": "confirm", "color": "accent" }
-              ]
-            }
-          ]
-        }
       }
     },
     {
-      "name": "show_board",
-      "title": "Показать доску",
-      "description": "Show the demo board with its most recent notes. Use when the user asks to show or read the notes on the board.",
-      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      "name": "mark_teeth",
+      "title": "Отметить зубы",
+      "description": "Call when the dentist dictates one or more current tooth findings or corrects a recorded finding. Send all findings from the utterance in one call. Use integer permanent FDI tooth numbers 11–48, with quadrant 1–4 and position 1–8. Interpret spoken numbers as FDI integers. «тридцать шестой кариес» → 36 caries, «сорок седьмой под пломбой» → 47 filling, «восемнадцатого нет» → 18 missing, «26 пульпит» → 26 root_canal, «48 удалять» → 48 extraction_needed. Record only the findings the dentist dictated. A status of filling, crown, or implant means already present.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "findings": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tooth": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Permanent FDI tooth number: quadrants 1–4, positions 1–8 (11–48)."
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "healthy",
+                    "caries",
+                    "filling",
+                    "crown",
+                    "root_canal",
+                    "missing",
+                    "implant",
+                    "extraction_needed"
+                  ]
+                },
+                "note": {
+                  "description": "Optional dictated clinical note, up to 200 characters. An empty string clears the note.",
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "tooth",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "show_chart",
+      "title": "Показать формулу",
+      "description": "Call to display the active patient's existing dental chart. «Покажи формулу», «Покажи схему зубов», «Что уже отметили?».",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "treatment_plan",
+      "title": "Составить план лечения",
+      "description": "Call when the dentist asks for a draft treatment plan, estimate, or itemised costs for the active chart. «Составь план лечения», «Посчитай смету», «Сколько стоит лечение?». The amounts are demo prices and the draft is for dentist review.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "undo_last",
+      "title": "Отменить последнее изменение",
+      "description": "Call when the dentist explicitly asks to undo the last edit or revert the last patient change. «Отмени последнее изменение», «Отмени последнюю запись».",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   ]
 }

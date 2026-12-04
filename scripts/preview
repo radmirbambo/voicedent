@@ -1,0 +1,60 @@
+#!/usr/bin/env bun
+import { mkdir } from "node:fs/promises";
+import { withDemoClient } from "./stdio";
+
+const card = await withDemoClient(async ({ call }) => {
+  await call("start_patient");
+  await call("mark_teeth");
+  if (process.argv.includes("--chart")) return call("show_chart");
+  return call("treatment_plan");
+});
+
+function escapeHtml(text: string): string {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+const { widget, _voiceos_glance: { blocks: [header, summary] } } = card;
+const pairs = summary.pairs.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+const directory = new URL("../preview/", import.meta.url);
+await mkdir(directory, { recursive: true });
+
+const file = new URL(process.argv.includes("--chart") ? "chart.html" : "index.html", directory);
+await Bun.write(file, `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(header.title)} · Зубная формула</title>
+  <style>
+    body { margin:0; background:#10191d; color:#edf5f5; font:14px/1.35 system-ui,sans-serif; }
+    main { max-width:390px; margin:auto; }
+    header { padding:12px 12px 8px; }
+    h1 { margin:0 0 6px; font-size:17px; }
+    dl { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:0; }
+    dt { color:#afc4c7; }
+    dd { margin:0; font-weight:650; }
+    iframe { display:block; width:100%; border:0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>${escapeHtml(header.title)}</h1><dl>${pairs}</dl></header>
+    <iframe title="${escapeHtml(widget.label)}" sandbox="allow-scripts" height="${widget.height}" srcdoc="${escapeHtml(widget.html)}"></iframe>
+  </main>
+  <script>
+    const frame = document.querySelector("iframe");
+    const theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";
+    frame.addEventListener("load", () => frame.contentWindow.postMessage({
+      type: "voiceos:init", data: ${JSON.stringify(widget.data)}, theme: { mode: theme },
+    }, "*"));
+    addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow || event.data?.type !== "voiceos:resize") return;
+      const height = event.data.height;
+      if (Number.isFinite(height)) frame.height = Math.min(420, Math.max(60, height));
+    });
+  </script>
+</body>
+</html>
+`);
+console.log("✓ " + file.pathname);
