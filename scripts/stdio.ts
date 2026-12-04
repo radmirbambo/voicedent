@@ -14,11 +14,11 @@ type ToolName = keyof typeof fixtures.tools;
 
 export async function withDemoClient<T>(run: (demo: {
   client: () => Client;
-  call: (name: ToolName, args?: Record<string, unknown>) => Promise<ChartPayload & { widget: ChartPayload["_voiceos_glance"]["blocks"][2] }>;
+  call: (name: ToolName, args?: Record<string, unknown>) => Promise<ChartPayload & { widget: ChartPayload["_voiceos_glance"]["blocks"][1] }>;
   restart: () => Promise<void>;
   stateFile: string;
 }) => Promise<T>): Promise<T> {
-  const temp = await mkdtemp(join(tmpdir(), "dental-voice-chart-"));
+  const temp = await mkdtemp(join(tmpdir(), "voicedent-"));
   const stateFile = join(temp, "state.json");
   let client: Client;
 
@@ -29,7 +29,7 @@ export async function withDemoClient<T>(run: (demo: {
       args: manifest.runtime.args,
       cwd: fileURLToPath(new URL("../", import.meta.url)),
       stderr: "inherit",
-      env: { DENTAL_VOICE_CHART_STATE_FILE: stateFile },
+      env: { VOICEDENT_STATE_FILE: stateFile },
     }), requestOptions);
   }
 
@@ -42,10 +42,10 @@ export async function withDemoClient<T>(run: (demo: {
     assert.equal(typeof content?.text, "string");
     const payload: ChartPayload = JSON.parse(content.text);
     const glance = payload._voiceos_glance;
-    assert.deepEqual(glance.blocks.map(({ type }) => type), ["header", "keyValue", "widget"]);
+    assert.deepEqual(glance.blocks.map(({ type }) => type), ["header", "widget"]);
     assert.equal(glance.blocks.length, fixtures.tools[name].expectedGlanceBlocks);
     assert.ok(JSON.stringify(glance).length <= 300_000);
-    const widget = glance.blocks[2];
+    const widget = glance.blocks[1];
     assert.match(widget.html, /^<!doctype html>/i);
     assert.match(widget.html, /voiceos:resize/);
     assert.ok(widget.height >= 60 && widget.height <= 420);

@@ -1,3 +1,5 @@
+import treatments from "../data/treatments.json";
+
 export const JAWS = {
   upper: [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28],
   lower: [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38],
@@ -5,77 +7,75 @@ export const JAWS = {
 
 export type ToothNumber = (typeof JAWS)[keyof typeof JAWS][number];
 
-export const STATUS_LABELS = {
-  healthy: "Здоров",
-  caries: "Кариес",
-  filling: "Пломба",
-  crown: "Коронка",
-  root_canal: "Нужна эндодонтия",
-  missing: "Отсутствует",
-  implant: "Имплант",
-  extraction_needed: "К удалению",
-} as const;
+export const STATUSES = ["healthy", "caries", "filling", "crown", "pulpitis", "extraction", "missing"] as const;
+export type ToothStatus = (typeof STATUSES)[number];
 
-export type ToothStatus = keyof typeof STATUS_LABELS;
-export type Chart = Readonly<Partial<Record<ToothNumber, ToothStatus>>>;
+export const URGENCY_ORDER = ["urgent", "planned", "watch"] as const;
+export type Urgency = (typeof URGENCY_ORDER)[number];
 
-export interface ChartState {
-  patient: string;
-  /** Дата осмотра в формате YYYY-MM-DD. */
-  date: string;
-  teeth: Chart;
+export interface StatusInfo {
+  label: string;
+  urgency: Urgency | null;
+  procedure: string | null;
+  synonyms: string[];
 }
 
-// Демонстрационное допущение для хакатона. Цены указаны в рублях.
-export const PRICE_LIST = {
-  caries_treatment: { label: "Лечение кариеса", price: 6500 },
-  filling: { label: "Пломба", price: 4500 },
-  root_canal: { label: "Эндодонтия", price: 12500 },
-  crown: { label: "Коронка", price: 22000 },
-  extraction: { label: "Удаление", price: 5000 },
-  implant: { label: "Установка импланта", price: 42000 },
-  cleaning: { label: "Проф. гигиена", price: 5500 },
-} as const;
+export const STATUS_INFO = treatments.statuses as Record<ToothStatus, StatusInfo>;
+export const URGENCY_LABELS = treatments.urgency as Record<Urgency, string>;
 
-export type Procedure = keyof typeof PRICE_LIST;
+/** Общий формат данных: его пишет сервер и читают схема и карточка плана. */
+export interface ChartSnapshot {
+  patient: string;
+  teeth: Record<string, ToothStatus>;
+  notes: Record<string, string>;
+  last_changed: string[];
+}
+
+export interface HistoryEntry extends ChartSnapshot {
+  action: string;
+  at: string;
+}
+
+export interface Chart extends ChartSnapshot {
+  history: HistoryEntry[];
+}
 
 export interface PlanItem {
-  tooth: ToothNumber;
-  procedure: Procedure;
+  tooth: string;
+  status: ToothStatus;
   label: string;
-  price: number;
+  procedure: string;
+  note?: string;
 }
 
-export interface TreatmentPlan {
+export interface PlanGroup {
+  urgency: Urgency;
+  label: string;
   items: PlanItem[];
-  total: number;
 }
 
-const teeth: readonly ToothNumber[] = [...JAWS.upper, ...JAWS.lower].sort((a, b) => a - b);
-const toothNumbers: ReadonlySet<number> = new Set(teeth);
+const toothNumbers: ReadonlySet<number> = new Set([...JAWS.upper, ...JAWS.lower]);
 
-// Правила демо. Установленные пломбы, коронки и импланты описывают текущее состояние.
-const planRules = [
-  ["extraction_needed", "extraction"],
-  ["root_canal", "root_canal"],
-  ["caries", "caries_treatment"],
-  ["missing", "implant"],
-] as const satisfies readonly (readonly [ToothStatus, Procedure])[];
-
-/** Принимает номер или его десятичную запись. Для остальных значений бросает RangeError. */
-export function parseTooth(value: unknown): ToothNumber {
-  const number = typeof value === "string" && /^[1-4][1-8]$/.test(value.trim())
-    ? Number(value.trim())
-    : value;
-  if (typeof number === "number" && toothNumbers.has(number)) return number as ToothNumber;
-  throw new RangeError("Ожидается номер постоянного зуба в системе FDI");
+export function parseTooth(value: unknown): string {
+  const number = typeof value === "string" ? Number(value.trim()) : value;
+  if (typeof number === "number" && toothNumbers.has(number)) return String(number);
+  throw new RangeError(`Зуб ${String(value)} вне нумерации FDI. Допустимы 11–18, 21–28, 31–38, 41–48.`);
 }
 
-/** Порядок позиций в items совпадает с порядком выполнения процедур в демо. */
-export function buildPlan(chart: Chart): TreatmentPlan {
-  const items = planRules.flatMap(([status, procedure]) =>
-    teeth.filter((tooth) => chart[tooth] === status)
-      .map((tooth) => ({ tooth, procedure, ...PRICE_LIST[procedure] })),
-  );
-  return { items, total: items.reduce((total, item) => total + item.price, 0) };
+/** Группы идут по срочности: «Срочно» сверху, пустые группы не попадают в план. */
+export function buildPlan(chart: Pick<ChartSnapshot, "teeth" | "notes">): PlanGroup[] {
+  const sorted = Object.entries(chart.teeth).sort(([a], [b]) => Number(a) - Number(b));
+  return URGENCY_ORDER.map((urgency) => ({
+    urgency,
+    label: URGENCY_LABELS[urgency],
+    items: sorted
+      .filter(([, status]) => STATUS_INFO[status].urgency === urgency)
+      .map(([tooth, status]) => ({
+        tooth,
+        status,
+        label: STATUS_INFO[status].label,
+        procedure: STATUS_INFO[status].procedure!,
+        ...(chart.notes[tooth] ? { note: chart.notes[tooth] } : {}),
+      })),
+  })).filter((group) => group.items.length > 0);
 }

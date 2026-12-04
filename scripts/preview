@@ -1,54 +1,42 @@
 #!/usr/bin/env bun
 import { mkdir } from "node:fs/promises";
-import manifest from "../voiceos.integration.json";
 import { withDemoClient } from "./stdio";
 
-const card = await withDemoClient(async ({ call }) => {
+const [chart, plan] = await withDemoClient(async ({ call }) => {
   await call("start_patient");
-  await call("mark_teeth");
-  if (process.argv.includes("--chart")) return call("show_chart");
-  return call("treatment_plan");
+  await call("mark_tooth");
+  const chart = await call("mark_tooth", { teeth: [{ tooth: 18, status: "filling" }] });
+  return [chart, await call("finish_visit")];
 });
 
 function escapeHtml(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
-const { widget, _voiceos_glance: { blocks: [header, summary] } } = card;
-const pairs = summary.pairs.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+const frame = ({ widget }: typeof chart) =>
+  `<iframe title="${escapeHtml(widget.label)}" sandbox="allow-scripts" height="${widget.height}" srcdoc="${escapeHtml(widget.html)}"></iframe>`;
+
 const directory = new URL("../preview/", import.meta.url);
 await mkdir(directory, { recursive: true });
-
-const file = new URL(process.argv.includes("--chart") ? "chart.html" : "index.html", directory);
+const file = new URL("index.html", directory);
 await Bun.write(file, `<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(header.title)} · ${escapeHtml(manifest.name)}</title>
+  <title>VoiceDent · превью нотча</title>
   <style>
-    body { margin:0; background:#fff; color:#1d1d1f; font:13px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif; }
-    main { max-width:480px; margin:auto; }
-    header { padding:12px 16px; }
-    h1 { margin:0 0 6px; font-size:17px; }
-    dl { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:0; }
-    dt { color:#6e6e73; }
-    dd { margin:0; font-weight:600; }
-    iframe { display:block; width:100%; border:0; }
+    body { margin:0; padding:24px; background:#000; display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+    iframe { display:block; width:400px; border:0; background:#000; }
   </style>
 </head>
 <body>
-  <main>
-    <header><h1>${escapeHtml(header.title)}</h1><dl>${pairs}</dl></header>
-    <iframe title="${escapeHtml(widget.label)}" sandbox="allow-scripts" height="${widget.height}" srcdoc="${escapeHtml(widget.html)}"></iframe>
-  </main>
+  ${frame(chart)}
+  ${frame(plan)}
   <script>
-    const frame = document.querySelector("iframe");
     addEventListener("message", (event) => {
-      if (event.source !== frame.contentWindow || event.data?.type !== "voiceos:resize") return;
-      const height = event.data.height;
-      if (Number.isFinite(height)) frame.height = Math.min(420, Math.max(60, height));
+      if (event.data?.type !== "voiceos:resize") return;
+      const frame = [...document.querySelectorAll("iframe")].find((f) => f.contentWindow === event.source);
+      if (frame && Number.isFinite(event.data.height)) frame.height = Math.min(420, Math.max(60, event.data.height));
     });
   </script>
 </body>

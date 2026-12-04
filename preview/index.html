@@ -2,254 +2,146 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>План лечения · VoiceDent — голосовая зубная формула</title>
+  <title>VoiceDent · превью нотча</title>
   <style>
-    body { margin:0; background:#fff; color:#1d1d1f; font:13px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif; }
-    main { max-width:480px; margin:auto; }
-    header { padding:12px 16px; }
-    h1 { margin:0 0 6px; font-size:17px; }
-    dl { display:grid; grid-template-columns:1fr auto; gap:3px 12px; margin:0; }
-    dt { color:#6e6e73; }
-    dd { margin:0; font-weight:600; }
-    iframe { display:block; width:100%; border:0; }
+    body { margin:0; padding:24px; background:#000; display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+    iframe { display:block; width:400px; border:0; background:#000; }
   </style>
 </head>
 <body>
-  <main>
-    <header><h1>План лечения</h1><dl><dt>Пациент</dt><dd>Иванов</dd></dl></header>
-    <iframe title="VoiceDent — формула и план лечения" sandbox="allow-scripts" height="420" srcdoc="&lt;!doctype html&gt;
-&lt;html lang=&quot;ru&quot;&gt;
-&lt;head&gt;
-  &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-  &lt;title&gt;VoiceDent — голосовая зубная формула&lt;/title&gt;
-  &lt;style&gt;
-:root { color-scheme:light; }
-body { margin:0; background:#fff; }
-.vdf-card {
-  --vdf-bg:#fff; --vdf-text:#1d1d1f; --vdf-muted:#6e6e73; --vdf-line:#e8e8ed;
-  box-sizing:border-box; width:100%; min-width:0; padding:12px 16px; max-height:300px; overflow:auto;
-  border:1px solid var(--vdf-line); border-radius:14px; background:var(--vdf-bg);
-  color:var(--vdf-text); font:13px/1.3 -apple-system,&quot;SF Pro Text&quot;,system-ui,sans-serif;
-  text-align:left; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+  <iframe title="VoiceDent · схема зубов" sandbox="allow-scripts" height="236" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ru&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;VoiceDent · схема зубов&lt;/title&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap&quot;&gt;&lt;style&gt;
+@property --va { syntax:&quot;&lt;angle&gt;&quot;; inherits:false; initial-value:0deg; }
+:root { color-scheme:dark; }
+* { box-sizing:border-box; margin:0; }
+html,body { background:#000; }
+body { padding:0; color:#f5f5f7; font:13px/1.35 Geist,-apple-system,&quot;SF Pro Text&quot;,system-ui,sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+.card {
+  padding:14px 16px 14px; border-radius:22px;
+  background:linear-gradient(180deg,#111113,#0b0b0c);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.05);
 }
-.vdf-card *,.vdf-card *::before,.vdf-card *::after { box-sizing:border-box; }
-.vdf-card :where(h2,h3,p) { margin:0; }
-.vdf-card h2 { font-size:17px; line-height:1.2; font-weight:600; }
-.vdf-card h3 { font-size:13px; font-weight:600; }
-.vdf-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }
-.vdf-meta { min-width:0; display:flex; align-items:baseline; gap:8px; color:var(--vdf-muted); }
-.vdf-meta strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--vdf-text); }
-.vdf-date,.vdf-count { white-space:nowrap; }
-.vdf-count { grid-area:1 / 2 / span 2; align-self:center; color:var(--vdf-muted); }
-.vdf-count strong { font-size:28px; line-height:1; font-weight:400; color:var(--vdf-text); }
-.vdf-tool { grid-column:1 / -1; color:var(--vdf-muted); font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
-.vdf-chart { margin-top:12px; padding-top:8px; border-top:1px solid var(--vdf-line); }
-.vdf-jaw h3 { margin-bottom:4px; font-size:12px; font-weight:500; color:var(--vdf-muted); }
-.vdf-jaw + .vdf-jaw { margin-top:4px; }
-.vdf-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.vdf-quadrants ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); }
-.vdf-quadrants ol + ol { position:relative; }
-.vdf-quadrants ol + ol::before { content:&quot;&quot;; position:absolute; inset:0 auto 4px -4px; border-left:1px solid var(--vdf-line); }
-[data-tooth] {
-  display:grid; min-width:0; grid-template-rows:16px 12px 4px;
-  justify-items:center; align-items:center; row-gap:2px;
+.mono { font-family:&quot;Geist Mono&quot;,ui-monospace,&quot;SF Mono&quot;,Menlo,monospace; font-size:10px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; color:rgba(245,245,247,.36); }
+.title {
+  font-size:20px; line-height:1.15; font-weight:600; letter-spacing:-.04em;
+  background:linear-gradient(0deg,#fff 8%,#555558 94%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-.vdf-tooth-shape,.vdf-legend li::before {
-  background:var(--vdf-status-fill, transparent);
-  border:1px solid var(--vdf-status-border, var(--vdf-line));
+.head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.head &gt; div { min-width:0; }
+.in { opacity:0; filter:blur(14px); transform:translateY(10px); animation:in .8s cubic-bezier(.2,.75,.2,1) forwards; }
+@keyframes in { to { opacity:1; filter:blur(0); transform:none; } }
+@keyframes spin { to { --va:360deg; } }
+.dot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--c); box-shadow:0 0 10px var(--c); }
+[data-s=&quot;extraction&quot;] { --c:#ff453a; }
+[data-s=&quot;pulpitis&quot;] { --c:#ff6482; }
+[data-s=&quot;caries&quot;] { --c:#ff9f0a; }
+[data-s=&quot;filling&quot;] { --c:#0a84ff; }
+[data-s=&quot;crown&quot;] { --c:#bf5af2; }
+[data-s=&quot;missing&quot;] { --c:#3a3a3c; }
+[data-s=&quot;healthy&quot;] { --c:rgba(255,255,255,.12); }
+[data-s=&quot;missing&quot;],[data-s=&quot;healthy&quot;] { --glow:none; }
+@media (prefers-reduced-motion:reduce) { .in { animation-duration:.01s; } .ring { animation:none !important; } }
+
+.jaws { margin-top:14px; display:grid; gap:10px; }
+.row { display:grid; grid-template-columns:repeat(8,1fr) 1px repeat(8,1fr); gap:3px; align-items:end; }
+.mid { align-self:stretch; background:rgba(255,255,255,.08); }
+.t { display:grid; justify-items:center; gap:4px; min-width:0; }
+.row.lower .t { grid-auto-flow:row; }
+.shape { position:relative; width:100%; max-width:18px; height:22px; border-radius:6px; background:var(--c); box-shadow:0 0 10px var(--c); }
+[data-s=&quot;healthy&quot;] .shape { box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+[data-s=&quot;missing&quot;] .shape { background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+.n { font-family:&quot;Geist Mono&quot;,ui-monospace,&quot;SF Mono&quot;,Menlo,monospace; font-size:9px; letter-spacing:.04em; color:rgba(245,245,247,.36); }
+.changed .n { color:#f5f5f7; }
+.ring {
+  position:absolute; inset:-3px; border-radius:8px;
+  background:conic-gradient(from var(--va), #fff, #8a8a90 18%, #2a2a2e 32%, #ffb84d 44%, #f4f4f6 56%, #6b6b70 72%, #1c1c1f 86%, #fff);
+  animation:spin 6s linear infinite;
 }
-.vdf-tooth-shape { width:min(14px, 85%); height:16px; border-radius:4px; }
-.vdf-number { color:var(--vdf-muted); font-size:12px; line-height:1; white-space:nowrap; }
-[data-new=&quot;true&quot;] .vdf-number { color:var(--vdf-text); font-weight:600; }
-[data-new=&quot;true&quot;]::after { content:&quot;&quot;; width:4px; height:4px; border-radius:50%; background:var(--vdf-text); }
-[data-status=&quot;caries&quot;] { --vdf-status-fill:#eac48b; --vdf-status-border:#cc9f61; }
-[data-status=&quot;filling&quot;] { --vdf-status-fill:#afc5d8; --vdf-status-border:#8aa6be; }
-[data-status=&quot;crown&quot;] { --vdf-status-fill:#cec4d8; --vdf-status-border:#aa9ab8; }
-[data-status=&quot;root_canal&quot;] { --vdf-status-fill:#d9a1a1; --vdf-status-border:#bc8386; }
-[data-status=&quot;missing&quot;] { --vdf-status-border:#a4a4ab; }
-[data-status=&quot;implant&quot;] { --vdf-status-fill:#a9c6b7; --vdf-status-border:#87aa9b; }
-[data-status=&quot;extraction_needed&quot;] { --vdf-status-border:#903d42; }
-[data-status=&quot;missing&quot;] .vdf-tooth-shape,.vdf-legend [data-status=&quot;missing&quot;]::before { border-style:dashed; }
-.vdf-legend { list-style:none; display:flex; flex-wrap:wrap; gap:4px 10px; padding:0; margin:8px 0 0; color:var(--vdf-muted); font-size:12px; }
-.vdf-legend li { display:flex; align-items:center; gap:4px; white-space:nowrap; }
-.vdf-legend li::before { content:&quot;&quot;; width:8px; height:8px; border-radius:2px; }
-.vdf-card[data-plan] { max-height:420px; display:flex; flex-direction:column; }
-.vdf-card &gt; :not(.vdf-plan) { flex-shrink:0; }
-.vdf-plan { display:flex; flex-direction:column; min-height:84px; margin-top:8px; padding-top:8px; border-top:1px solid var(--vdf-line); }
-.vdf-plan-heading,.vdf-total { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 8px; }
-.vdf-plan-heading h3 { font-size:14px; }
-.vdf-note { font-size:11px; color:var(--vdf-muted); }
-.vdf-plan-rows { overflow:auto; min-height:38px; margin-top:4px; }
-.vdf-plan-rows:focus-visible { outline:1px solid var(--vdf-muted); outline-offset:-1px; }
-.vdf-card table { width:100%; border-collapse:separate; border-spacing:0; text-align:left; font:inherit; }
-.vdf-card th,.vdf-card td { padding:2px 4px; border-bottom:1px solid var(--vdf-line); }
-.vdf-card thead th { position:sticky; top:0; background:var(--vdf-bg); color:var(--vdf-muted); font-size:12px; font-weight:500; }
-.vdf-card th:first-child,.vdf-card td:first-child { padding-left:0; }
-.vdf-card tr &gt; :last-child { padding-right:0; }
-.vdf-amount { white-space:nowrap; text-align:right; }
-.vdf-total { padding-top:4px; color:var(--vdf-muted); }
-.vdf-total strong { color:var(--vdf-text); font-size:17px; font-weight:600; }
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;section class=&quot;vdf-card&quot; data-plan aria-label=&quot;VoiceDent — голосовая зубная формула&quot;&gt;
-    &lt;header class=&quot;vdf-header&quot;&gt;
-      &lt;h2&gt;VoiceDent&lt;/h2&gt;
-      &lt;p class=&quot;vdf-meta&quot;&gt;&lt;strong title=&quot;Иванов&quot;&gt;Иванов&lt;/strong&gt;&lt;time class=&quot;vdf-date&quot; datetime=&quot;2026-12-04&quot;&gt;4 декабря 2026 г.&lt;/time&gt;&lt;/p&gt;
-      &lt;span class=&quot;vdf-count&quot;&gt;&lt;strong&gt;4&lt;/strong&gt; находки&lt;/span&gt;
-      &lt;p class=&quot;vdf-tool&quot;&gt;treatment_plan&lt;/p&gt;
-    &lt;/header&gt;
-    &lt;div class=&quot;vdf-chart&quot;&gt;
-      &lt;div class=&quot;vdf-jaw&quot;&gt;
-    &lt;h3&gt;Верхняя челюсть&lt;/h3&gt;
-    &lt;div class=&quot;vdf-quadrants&quot;&gt;
-      &lt;ol aria-label=&quot;Правая сторона&quot;&gt;&lt;li data-tooth=&quot;18&quot; data-new=&quot;true&quot; data-status=&quot;missing&quot; aria-label=&quot;18, Отсутствует, новое&quot; title=&quot;18, Отсутствует, новое&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;18&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;17&quot; data-status=&quot;healthy&quot; aria-label=&quot;17, Здоров&quot; title=&quot;17, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;17&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;16&quot; data-status=&quot;healthy&quot; aria-label=&quot;16, Здоров&quot; title=&quot;16, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;16&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;15&quot; data-status=&quot;healthy&quot; aria-label=&quot;15, Здоров&quot; title=&quot;15, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;15&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;14&quot; data-status=&quot;healthy&quot; aria-label=&quot;14, Здоров&quot; title=&quot;14, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;14&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;13&quot; data-status=&quot;healthy&quot; aria-label=&quot;13, Здоров&quot; title=&quot;13, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;13&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;12&quot; data-status=&quot;healthy&quot; aria-label=&quot;12, Здоров&quot; title=&quot;12, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;12&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;11&quot; data-status=&quot;healthy&quot; aria-label=&quot;11, Здоров&quot; title=&quot;11, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;11&lt;/span&gt;
-  &lt;/li&gt;&lt;/ol&gt;
-      &lt;ol aria-label=&quot;Левая сторона&quot;&gt;&lt;li data-tooth=&quot;21&quot; data-status=&quot;healthy&quot; aria-label=&quot;21, Здоров&quot; title=&quot;21, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;21&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;22&quot; data-status=&quot;healthy&quot; aria-label=&quot;22, Здоров&quot; title=&quot;22, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;22&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;23&quot; data-status=&quot;healthy&quot; aria-label=&quot;23, Здоров&quot; title=&quot;23, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;23&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;24&quot; data-status=&quot;healthy&quot; aria-label=&quot;24, Здоров&quot; title=&quot;24, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;24&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;25&quot; data-status=&quot;healthy&quot; aria-label=&quot;25, Здоров&quot; title=&quot;25, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;25&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;26&quot; data-new=&quot;true&quot; data-status=&quot;root_canal&quot; aria-label=&quot;26, Нужна эндодонтия, новое&quot; title=&quot;26, Нужна эндодонтия, новое&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;26&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;27&quot; data-status=&quot;healthy&quot; aria-label=&quot;27, Здоров&quot; title=&quot;27, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;27&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;28&quot; data-status=&quot;healthy&quot; aria-label=&quot;28, Здоров&quot; title=&quot;28, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;28&lt;/span&gt;
-  &lt;/li&gt;&lt;/ol&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-      &lt;div class=&quot;vdf-jaw&quot;&gt;
-    &lt;h3&gt;Нижняя челюсть&lt;/h3&gt;
-    &lt;div class=&quot;vdf-quadrants&quot;&gt;
-      &lt;ol aria-label=&quot;Правая сторона&quot;&gt;&lt;li data-tooth=&quot;48&quot; data-status=&quot;healthy&quot; aria-label=&quot;48, Здоров&quot; title=&quot;48, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;48&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;47&quot; data-new=&quot;true&quot; data-status=&quot;filling&quot; aria-label=&quot;47, Пломба, новое&quot; title=&quot;47, Пломба, новое&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;47&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;46&quot; data-status=&quot;healthy&quot; aria-label=&quot;46, Здоров&quot; title=&quot;46, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;46&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;45&quot; data-status=&quot;healthy&quot; aria-label=&quot;45, Здоров&quot; title=&quot;45, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;45&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;44&quot; data-status=&quot;healthy&quot; aria-label=&quot;44, Здоров&quot; title=&quot;44, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;44&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;43&quot; data-status=&quot;healthy&quot; aria-label=&quot;43, Здоров&quot; title=&quot;43, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;43&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;42&quot; data-status=&quot;healthy&quot; aria-label=&quot;42, Здоров&quot; title=&quot;42, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;42&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;41&quot; data-status=&quot;healthy&quot; aria-label=&quot;41, Здоров&quot; title=&quot;41, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;41&lt;/span&gt;
-  &lt;/li&gt;&lt;/ol&gt;
-      &lt;ol aria-label=&quot;Левая сторона&quot;&gt;&lt;li data-tooth=&quot;31&quot; data-status=&quot;healthy&quot; aria-label=&quot;31, Здоров&quot; title=&quot;31, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;31&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;32&quot; data-status=&quot;healthy&quot; aria-label=&quot;32, Здоров&quot; title=&quot;32, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;32&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;33&quot; data-status=&quot;healthy&quot; aria-label=&quot;33, Здоров&quot; title=&quot;33, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;33&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;34&quot; data-status=&quot;healthy&quot; aria-label=&quot;34, Здоров&quot; title=&quot;34, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;34&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;35&quot; data-status=&quot;healthy&quot; aria-label=&quot;35, Здоров&quot; title=&quot;35, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;35&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;36&quot; data-new=&quot;true&quot; data-status=&quot;caries&quot; aria-label=&quot;36, Кариес, новое&quot; title=&quot;36, Кариес, новое&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;36&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;37&quot; data-status=&quot;healthy&quot; aria-label=&quot;37, Здоров&quot; title=&quot;37, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;37&lt;/span&gt;
-  &lt;/li&gt;&lt;li data-tooth=&quot;38&quot; data-status=&quot;healthy&quot; aria-label=&quot;38, Здоров&quot; title=&quot;38, Здоров&quot;&gt;
-    &lt;span class=&quot;vdf-tooth-shape&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-    &lt;span class=&quot;vdf-number&quot;&gt;38&lt;/span&gt;
-  &lt;/li&gt;&lt;/ol&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-    &lt;/div&gt;
-    &lt;ul class=&quot;vdf-legend&quot; aria-label=&quot;Состояния зубов&quot;&gt;&lt;li data-status=&quot;healthy&quot;&gt;Здоров&lt;/li&gt;&lt;li data-status=&quot;caries&quot;&gt;Кариес&lt;/li&gt;&lt;li data-status=&quot;filling&quot;&gt;Пломба&lt;/li&gt;&lt;li data-status=&quot;crown&quot;&gt;Коронка&lt;/li&gt;&lt;li data-status=&quot;root_canal&quot;&gt;Пульпит / эндо&lt;/li&gt;&lt;li data-status=&quot;missing&quot;&gt;Нет зуба&lt;/li&gt;&lt;li data-status=&quot;implant&quot;&gt;Имплант&lt;/li&gt;&lt;li data-status=&quot;extraction_needed&quot;&gt;К удалению&lt;/li&gt;&lt;/ul&gt;
-    &lt;section class=&quot;vdf-plan&quot; aria-label=&quot;План лечения&quot;&gt;
-    &lt;div class=&quot;vdf-plan-heading&quot;&gt;
-      &lt;h3&gt;План лечения&lt;/h3&gt;
-      &lt;p class=&quot;vdf-note&quot;&gt;Демо-цены&lt;/p&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;vdf-plan-rows&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-label=&quot;Процедуры и стоимость&quot;&gt;
-      &lt;table&gt;
-        &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Зуб&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Процедура&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;vdf-amount&quot;&gt;Стоимость&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-        &lt;tbody&gt;&lt;tr&gt;
-    &lt;td&gt;26&lt;/td&gt;&lt;td&gt;Эндодонтия&lt;/td&gt;&lt;td class=&quot;vdf-amount&quot;&gt;12 500 ₽&lt;/td&gt;
-  &lt;/tr&gt;&lt;tr&gt;
-    &lt;td&gt;36&lt;/td&gt;&lt;td&gt;Лечение кариеса&lt;/td&gt;&lt;td class=&quot;vdf-amount&quot;&gt;6 500 ₽&lt;/td&gt;
-  &lt;/tr&gt;&lt;tr&gt;
-    &lt;td&gt;18&lt;/td&gt;&lt;td&gt;Установка импланта&lt;/td&gt;&lt;td class=&quot;vdf-amount&quot;&gt;42 000 ₽&lt;/td&gt;
-  &lt;/tr&gt;&lt;/tbody&gt;
-      &lt;/table&gt;
-    &lt;/div&gt;
-    &lt;p class=&quot;vdf-total&quot;&gt;Итого &lt;strong&gt;61 000 ₽&lt;/strong&gt;&lt;/p&gt;
+.shape.last { background:transparent; box-shadow:0 0 14px rgba(255,184,77,.35); }
+.core { position:absolute; inset:0; border-radius:6px; background:var(--c); box-shadow:0 0 0 1.5px #0b0b0c; }
+[data-s=&quot;healthy&quot;] .core { background:#2a2a2e; }
+.last-chip { display:flex; align-items:center; gap:7px; flex:none; padding:5px 10px; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); font-size:12px; font-weight:500; white-space:nowrap; }
+.last-chip b { font-family:&quot;Geist Mono&quot;,ui-monospace,&quot;SF Mono&quot;,Menlo,monospace; font-weight:500; }
+.legend { margin-top:12px; display:flex; flex-wrap:wrap; gap:6px 12px; }
+.legend span { display:flex; align-items:center; gap:6px; }
+.legend .dot { width:6px; height:6px; box-shadow:none; }
+.empty { margin-top:12px; color:rgba(245,245,247,.6); font-size:12px; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;card&quot;&gt;
+  &lt;div class=&quot;head in&quot;&gt;&lt;div&gt;&lt;p class=&quot;mono&quot;&gt;Пациент&lt;/p&gt;&lt;h1 class=&quot;title&quot;&gt;Иванов&lt;/h1&gt;&lt;/div&gt;&lt;div class=&quot;last-chip in&quot; data-s=&quot;filling&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;b&gt;18&lt;/b&gt;Пломба&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;jaws in&quot; style=&quot;animation-delay:.15s&quot;&gt;&lt;div class=&quot;row upper&quot;&gt;&lt;div class=&quot;t changed&quot; data-tooth=&quot;18&quot; data-s=&quot;filling&quot; title=&quot;18, Пломба&quot; aria-label=&quot;18, Пломба&quot;&gt;&lt;span class=&quot;shape last&quot;&gt;&lt;span class=&quot;ring&quot;&gt;&lt;/span&gt;&lt;span class=&quot;core&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;18&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;17&quot; data-s=&quot;healthy&quot; title=&quot;17, Здоров&quot; aria-label=&quot;17, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;17&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;16&quot; data-s=&quot;healthy&quot; title=&quot;16, Здоров&quot; aria-label=&quot;16, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;16&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;15&quot; data-s=&quot;healthy&quot; title=&quot;15, Здоров&quot; aria-label=&quot;15, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;15&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;14&quot; data-s=&quot;healthy&quot; title=&quot;14, Здоров&quot; aria-label=&quot;14, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;14&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;13&quot; data-s=&quot;healthy&quot; title=&quot;13, Здоров&quot; aria-label=&quot;13, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;13&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;12&quot; data-s=&quot;healthy&quot; title=&quot;12, Здоров&quot; aria-label=&quot;12, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;12&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;11&quot; data-s=&quot;healthy&quot; title=&quot;11, Здоров&quot; aria-label=&quot;11, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;11&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;mid&quot;&gt;&lt;/span&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;21&quot; data-s=&quot;healthy&quot; title=&quot;21, Здоров&quot; aria-label=&quot;21, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;21&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;22&quot; data-s=&quot;healthy&quot; title=&quot;22, Здоров&quot; aria-label=&quot;22, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;22&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;23&quot; data-s=&quot;healthy&quot; title=&quot;23, Здоров&quot; aria-label=&quot;23, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;23&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;24&quot; data-s=&quot;healthy&quot; title=&quot;24, Здоров&quot; aria-label=&quot;24, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;24&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;25&quot; data-s=&quot;healthy&quot; title=&quot;25, Здоров&quot; aria-label=&quot;25, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;25&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;26&quot; data-s=&quot;healthy&quot; title=&quot;26, Здоров&quot; aria-label=&quot;26, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;26&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;27&quot; data-s=&quot;healthy&quot; title=&quot;27, Здоров&quot; aria-label=&quot;27, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;27&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;28&quot; data-s=&quot;healthy&quot; title=&quot;28, Здоров&quot; aria-label=&quot;28, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;28&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;row lower&quot;&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;48&quot; data-s=&quot;healthy&quot; title=&quot;48, Здоров&quot; aria-label=&quot;48, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;48&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;47&quot; data-s=&quot;healthy&quot; title=&quot;47, Здоров&quot; aria-label=&quot;47, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;47&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;46&quot; data-s=&quot;extraction&quot; title=&quot;46, Удаление&quot; aria-label=&quot;46, Удаление&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;46&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;45&quot; data-s=&quot;healthy&quot; title=&quot;45, Здоров&quot; aria-label=&quot;45, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;45&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;44&quot; data-s=&quot;healthy&quot; title=&quot;44, Здоров&quot; aria-label=&quot;44, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;44&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;43&quot; data-s=&quot;healthy&quot; title=&quot;43, Здоров&quot; aria-label=&quot;43, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;43&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;42&quot; data-s=&quot;healthy&quot; title=&quot;42, Здоров&quot; aria-label=&quot;42, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;42&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;41&quot; data-s=&quot;healthy&quot; title=&quot;41, Здоров&quot; aria-label=&quot;41, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;41&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;mid&quot;&gt;&lt;/span&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;31&quot; data-s=&quot;healthy&quot; title=&quot;31, Здоров&quot; aria-label=&quot;31, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;31&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;32&quot; data-s=&quot;healthy&quot; title=&quot;32, Здоров&quot; aria-label=&quot;32, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;32&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;33&quot; data-s=&quot;healthy&quot; title=&quot;33, Здоров&quot; aria-label=&quot;33, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;33&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;34&quot; data-s=&quot;healthy&quot; title=&quot;34, Здоров&quot; aria-label=&quot;34, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;34&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;35&quot; data-s=&quot;healthy&quot; title=&quot;35, Здоров&quot; aria-label=&quot;35, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;35&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;36&quot; data-s=&quot;caries&quot; title=&quot;36, Кариес&quot; aria-label=&quot;36, Кариес&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;36&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;37&quot; data-s=&quot;healthy&quot; title=&quot;37, Здоров&quot; aria-label=&quot;37, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;37&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;t&quot; data-tooth=&quot;38&quot; data-s=&quot;healthy&quot; title=&quot;38, Здоров&quot; aria-label=&quot;38, Здоров&quot;&gt;&lt;span class=&quot;shape&quot;&gt;&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;38&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;legend mono in&quot; style=&quot;animation-delay:.3s&quot;&gt;&lt;span data-s=&quot;filling&quot;&gt;&lt;i class=&quot;dot&quot;&gt;&lt;/i&gt;Пломба&lt;/span&gt;&lt;span data-s=&quot;caries&quot;&gt;&lt;i class=&quot;dot&quot;&gt;&lt;/i&gt;Кариес&lt;/span&gt;&lt;span data-s=&quot;extraction&quot;&gt;&lt;i class=&quot;dot&quot;&gt;&lt;/i&gt;Удаление&lt;/span&gt;&lt;/div&gt;
+&lt;/main&gt;&lt;script&gt;
+const post = () =&gt; parent.postMessage({ type: &quot;voiceos:resize&quot;, height: Math.ceil(document.documentElement.scrollHeight) }, &quot;*&quot;);
+addEventListener(&quot;load&quot;, post); setTimeout(post, 900);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+  <iframe title="VoiceDent · план лечения" sandbox="allow-scripts" height="324" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ru&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;VoiceDent · план лечения&lt;/title&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap&quot;&gt;&lt;style&gt;
+@property --va { syntax:&quot;&lt;angle&gt;&quot;; inherits:false; initial-value:0deg; }
+:root { color-scheme:dark; }
+* { box-sizing:border-box; margin:0; }
+html,body { background:#000; }
+body { padding:0; color:#f5f5f7; font:13px/1.35 Geist,-apple-system,&quot;SF Pro Text&quot;,system-ui,sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+.card {
+  padding:14px 16px 14px; border-radius:22px;
+  background:linear-gradient(180deg,#111113,#0b0b0c);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.mono { font-family:&quot;Geist Mono&quot;,ui-monospace,&quot;SF Mono&quot;,Menlo,monospace; font-size:10px; font-weight:500; letter-spacing:.04em; text-transform:uppercase; color:rgba(245,245,247,.36); }
+.title {
+  font-size:20px; line-height:1.15; font-weight:600; letter-spacing:-.04em;
+  background:linear-gradient(0deg,#fff 8%,#555558 94%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.head &gt; div { min-width:0; }
+.in { opacity:0; filter:blur(14px); transform:translateY(10px); animation:in .8s cubic-bezier(.2,.75,.2,1) forwards; }
+@keyframes in { to { opacity:1; filter:blur(0); transform:none; } }
+@keyframes spin { to { --va:360deg; } }
+.dot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--c); box-shadow:0 0 10px var(--c); }
+[data-s=&quot;extraction&quot;] { --c:#ff453a; }
+[data-s=&quot;pulpitis&quot;] { --c:#ff6482; }
+[data-s=&quot;caries&quot;] { --c:#ff9f0a; }
+[data-s=&quot;filling&quot;] { --c:#0a84ff; }
+[data-s=&quot;crown&quot;] { --c:#bf5af2; }
+[data-s=&quot;missing&quot;] { --c:#3a3a3c; }
+[data-s=&quot;healthy&quot;] { --c:rgba(255,255,255,.12); }
+[data-s=&quot;missing&quot;],[data-s=&quot;healthy&quot;] { --glow:none; }
+@media (prefers-reduced-motion:reduce) { .in { animation-duration:.01s; } .ring { animation:none !important; } }
+
+.group { margin-top:14px; }
+.group h2 { margin-bottom:6px; }
+.group[data-u=&quot;urgent&quot;] h2 { color:#ff453a; }
+.group[data-u=&quot;planned&quot;] h2 { color:#ff9f0a; }
+.group[data-u=&quot;watch&quot;] h2 { color:rgba(245,245,247,.36); }
+.item { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,.06); }
+.item:first-of-type { border-top:0; }
+.tooth { font-family:&quot;Geist Mono&quot;,ui-monospace,&quot;SF Mono&quot;,Menlo,monospace; font-size:13px; font-weight:500; width:22px; }
+.what { min-width:0; flex:1; display:flex; align-items:baseline; gap:8px; }
+.what b { font-weight:500; white-space:nowrap; }
+.what span { color:rgba(245,245,247,.6); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.saved { margin-top:14px; display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:rgba(50,215,75,.12); color:#32d74b; font-size:12px; font-weight:500; }
+.none { margin-top:14px; color:rgba(245,245,247,.6); }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;card&quot;&gt;
+  &lt;div class=&quot;head in&quot;&gt;&lt;div&gt;&lt;p class=&quot;mono&quot;&gt;План лечения&lt;/p&gt;&lt;h1 class=&quot;title&quot;&gt;Иванов&lt;/h1&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;section class=&quot;group&quot; data-u=&quot;urgent&quot;&gt;
+    &lt;h2 class=&quot;mono in&quot; style=&quot;animation-delay:0.15s&quot;&gt;Срочно&lt;/h2&gt;
+    &lt;div class=&quot;item in&quot; style=&quot;animation-delay:0.30s&quot; data-s=&quot;extraction&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;tooth&quot;&gt;46&lt;/span&gt;&lt;div class=&quot;what&quot;&gt;&lt;b&gt;Удаление&lt;/b&gt;&lt;span&gt;Удаление зуба&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/section&gt;&lt;section class=&quot;group&quot; data-u=&quot;planned&quot;&gt;
+    &lt;h2 class=&quot;mono in&quot; style=&quot;animation-delay:0.45s&quot;&gt;Планово&lt;/h2&gt;
+    &lt;div class=&quot;item in&quot; style=&quot;animation-delay:0.60s&quot; data-s=&quot;caries&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;tooth&quot;&gt;36&lt;/span&gt;&lt;div class=&quot;what&quot;&gt;&lt;b&gt;Кариес&lt;/b&gt;&lt;span&gt;Лечение кариеса, пломба&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/section&gt;&lt;section class=&quot;group&quot; data-u=&quot;watch&quot;&gt;
+    &lt;h2 class=&quot;mono in&quot; style=&quot;animation-delay:0.75s&quot;&gt;Наблюдение&lt;/h2&gt;
+    &lt;div class=&quot;item in&quot; style=&quot;animation-delay:0.90s&quot; data-s=&quot;filling&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;&lt;span class=&quot;tooth&quot;&gt;18&lt;/span&gt;&lt;div class=&quot;what&quot;&gt;&lt;b&gt;Пломба&lt;/b&gt;&lt;span&gt;Контроль пломбы&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;/section&gt;
-  &lt;/section&gt;
-  &lt;script&gt;
-    const card = document.querySelector(&quot;.vdf-card&quot;);
-    if (parent !== window) new ResizeObserver(() =&gt; {
-      const height = Math.ceil(card.getBoundingClientRect().height);
-      if (height &gt;= 60) parent.postMessage({ type: &quot;voiceos:resize&quot;, height }, &quot;*&quot;);
-    }).observe(card);
-  &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;"></iframe>
-  </main>
+  &lt;div class=&quot;saved in&quot; style=&quot;animation-delay:1.05s&quot;&gt;✓ Сохранено в карту&lt;/div&gt;
+&lt;/main&gt;&lt;script&gt;
+const post = () =&gt; parent.postMessage({ type: &quot;voiceos:resize&quot;, height: Math.ceil(document.documentElement.scrollHeight) }, &quot;*&quot;);
+addEventListener(&quot;load&quot;, post); setTimeout(post, 900);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
   <script>
-    const frame = document.querySelector("iframe");
     addEventListener("message", (event) => {
-      if (event.source !== frame.contentWindow || event.data?.type !== "voiceos:resize") return;
-      const height = event.data.height;
-      if (Number.isFinite(height)) frame.height = Math.min(420, Math.max(60, height));
+      if (event.data?.type !== "voiceos:resize") return;
+      const frame = [...document.querySelectorAll("iframe")].find((f) => f.contentWindow === event.source);
+      if (frame && Number.isFinite(event.data.height)) frame.height = Math.min(420, Math.max(60, event.data.height));
     });
   </script>
 </body>

@@ -3,7 +3,7 @@
   "id": "com.radmirlab.dental-voice-chart",
   "version": "0.1.0",
   "name": "VoiceDent — голосовая зубная формула",
-  "summary": "VoiceDent записывает зубную формулу с голоса на осмотре и показывает схему, черновик плана лечения и смету.",
+  "summary": "Стоматолог диктует находки в перчатках, VoiceDent ведёт схему зубов в нотче и собирает план лечения",
   "publisher": {
     "id": "pub_radmirlab",
     "name": "Radmir Lab"
@@ -18,91 +18,74 @@
   "tools": [
     {
       "name": "start_patient",
-      "title": "Начать осмотр",
-      "description": "Call when the dentist explicitly starts an exam for a named new patient. This replaces the active chart with a blank chart. «Новый пациент Иванов», «Начни осмотр пациента Иванова».",
+      "title": "Новый пациент",
+      "description": "Call when the dentist starts an exam for a new patient, e.g. «Новый пациент, Иванов». Clears the chart. Pass the surname as name if it was said.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "patient_name": {
+          "name": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 64,
-            "description": "Patient name as dictated by the dentist."
+            "description": "Patient name as dictated"
           }
         },
-        "required": [
-          "patient_name"
-        ],
         "additionalProperties": false
       }
     },
     {
-      "name": "mark_teeth",
+      "name": "mark_tooth",
       "title": "Отметить зубы",
-      "description": "Call when the dentist dictates one or more current tooth findings or corrects a recorded finding. Batch all findings in one call. Use permanent FDI tooth numbers 11–48 (quadrants 1–4, positions 1–8). Normalize spoken ordinals and digit suffixes to integers, e.g. «тридцать шестой» and «36-й» both mean 36. Map «под удаление» or «удалять» to extraction_needed, «пульпит», «каналы» or «эндо» to root_canal, «пломба» or «под пломбой» to filling, and «нет» or «отсутствует» to missing. Examples: «тридцать шестой кариес» → 36 caries, «сорок седьмой под пломбой» → 47 filling, «восемнадцатого нет» → 18 missing. Record only dictated findings. A filling, crown, or implant status means it is already present.",
+      "description": "Call when the dentist dictates findings for one or more teeth. Put ALL teeth from one phrase into one call. Tooth: FDI integer 11–18, 21–28, 31–38, 41–48; spoken ordinals map to numbers («тридцать шестой» → 36, «сорок шестой» → 46, «восемнадцатый» → 18). Status synonyms: «кариес» → caries; «пломба», «под пломбой» → filling; «коронка», «под коронкой» → crown; «пульпит», «каналы», «эндо» → pulpitis; «под удаление», «удалять» → extraction; «нет», «зуба нет», «отсутствует» → missing; «здоров» → healthy. Example: «Тридцать шестой — кариес, сорок шестой — под удаление» → teeth [{tooth:36,status:caries},{tooth:46,status:extraction}].",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "findings": {
+          "teeth": {
+            "type": "array",
             "minItems": 1,
             "maxItems": 32,
-            "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "tooth": {
                   "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991,
-                  "description": "Permanent FDI tooth number: quadrants 1–4, positions 1–8 (11–48)."
+                  "minimum": 11,
+                  "maximum": 48
                 },
-                "condition": {
+                "status": {
                   "type": "string",
                   "enum": [
                     "healthy",
                     "caries",
                     "filling",
                     "crown",
-                    "root_canal",
-                    "missing",
-                    "implant",
-                    "extraction_needed"
+                    "pulpitis",
+                    "extraction",
+                    "missing"
                   ]
                 },
                 "note": {
-                  "description": "Optional dictated clinical note, up to 200 characters. An empty string clears the note.",
                   "type": "string",
                   "maxLength": 200
                 }
               },
               "required": [
                 "tooth",
-                "condition"
+                "status"
               ],
               "additionalProperties": false
             }
           }
         },
         "required": [
-          "findings"
+          "teeth"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "show_chart",
-      "title": "Показать формулу",
-      "description": "Call to display the active patient's existing dental chart. «Покажи формулу», «Покажи схему зубов», «Что уже отметили?».",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "treatment_plan",
-      "title": "Составить план лечения",
-      "description": "Call to finish or summarize the visit, or when the dentist asks for a draft treatment plan, estimate, or itemised costs. Finish-visit triggers: «закончи приём», «заверши осмотр», «итог приёма», «finish visit». Other examples: «Составь план лечения», «Посчитай смету», «Сколько стоит лечение?». Return the active chart and draft plan with demo prices for dentist review.",
+      "name": "get_chart",
+      "title": "Показать схему",
+      "description": "Call when the dentist asks to show the current dental chart, e.g. «Покажи формулу», «Что уже записано?».",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -111,8 +94,18 @@
     },
     {
       "name": "undo_last",
-      "title": "Отменить последнее изменение",
-      "description": "Call when the dentist explicitly asks to undo the last edit or revert the last patient change. «Отмени последнее изменение», «Отмени последнюю запись».",
+      "title": "Отменить",
+      "description": "Call when the dentist asks to undo the last change, e.g. «Отмена», «Отмени последнее», «Нет, не так».",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "finish_visit",
+      "title": "Закончить приём",
+      "description": "Call when the dentist finishes the visit or asks for the treatment plan, e.g. «Закончи приём», «Итог», «Покажи план лечения». Returns the plan grouped by urgency: Срочно, Планово, Наблюдение.",
       "inputSchema": {
         "type": "object",
         "properties": {},

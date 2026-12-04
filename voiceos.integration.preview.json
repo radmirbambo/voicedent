@@ -1,20 +1,38 @@
 {
   "schemaVersion": 1,
   "tools": {
-    "start_patient": { "args": { "patient_name": "Иванов" }, "expectedGlanceBlocks": 3 },
-    "mark_teeth": {
+    "start_patient": {
       "args": {
-        "findings": [
-          { "tooth": 36, "condition": "caries" },
-          { "tooth": 47, "condition": "filling" },
-          { "tooth": 18, "condition": "missing" },
-          { "tooth": 26, "condition": "root_canal" }
+        "name": "Иванов"
+      },
+      "expectedGlanceBlocks": 2
+    },
+    "mark_tooth": {
+      "args": {
+        "teeth": [
+          {
+            "tooth": 36,
+            "status": "caries"
+          },
+          {
+            "tooth": 46,
+            "status": "extraction"
+          }
         ]
       },
-      "expectedGlanceBlocks": 3
+      "expectedGlanceBlocks": 2
     },
-    "show_chart": { "args": {}, "expectedGlanceBlocks": 3 },
-    "treatment_plan": { "args": {}, "expectedGlanceBlocks": 3 },
-    "undo_last": { "args": {}, "expectedGlanceBlocks": 3 }
+    "get_chart": {
+      "args": {},
+      "expectedGlanceBlocks": 2
+    },
+    "undo_last": {
+      "args": {},
+      "expectedGlanceBlocks": 2
+    },
+    "finish_visit": {
+      "args": {},
+      "expectedGlanceBlocks": 2
+    }
   }
 }

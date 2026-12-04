@@ -1,20 +1,20 @@
 import { z } from "zod";
-import { STATUS_LABELS } from "./domain";
+import { STATUSES } from "./domain";
 
 export const inputs = {
   start_patient: z.strictObject({
-    patient_name: z.string().trim().min(1).max(64).describe("Patient name as dictated by the dentist."),
+    name: z.string().trim().max(64).optional(),
   }),
-  mark_teeth: z.strictObject({
-    findings: z.array(z.strictObject({
-      tooth: z.int().describe("Permanent FDI tooth number: quadrants 1–4, positions 1–8 (11–48)."),
-      condition: z.enum(Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]),
-      note: z.string().trim().max(200).optional().describe("Optional dictated clinical note, up to 200 characters. An empty string clears the note."),
+  mark_tooth: z.strictObject({
+    teeth: z.array(z.strictObject({
+      tooth: z.number().int().min(11).max(48),
+      status: z.enum(STATUSES),
+      note: z.string().trim().max(200).optional(),
     })).min(1).max(32),
   }),
-  show_chart: z.strictObject({}),
-  treatment_plan: z.strictObject({}),
+  get_chart: z.strictObject({}),
   undo_last: z.strictObject({}),
+  finish_visit: z.strictObject({}),
 };
 
-export type FindingInput = z.infer<typeof inputs.mark_teeth>["findings"][number];
+export type ToothInput = z.infer<typeof inputs.mark_tooth>["teeth"][number];
